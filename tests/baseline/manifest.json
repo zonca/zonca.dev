@@ -5549,6 +5549,20 @@
     "draft": false
   },
   {
+    "source": "posts/2026-11-22-qwen38-pi-adapted-benchmarks.md",
+    "source_type": "md",
+    "canonical": "/posts/2026-11-22-qwen38-pi-adapted-benchmarks.html",
+    "title": "A coding-agent adapter on a local 27B model: what it changes on Trello, email and a small script",
+    "date": "2026-11-22",
+    "categories": [
+      "ai",
+      "llm",
+      "python"
+    ],
+    "aliases": [],
+    "draft": false
+  },
+  {
     "source": "posts/italian-classes-chess-san-diego-2025.md",
     "source_type": "md",
     "canonical": "/posts/italian-classes-chess-san-diego-2025.html",
