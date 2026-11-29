@@ -144,9 +144,12 @@ is being measured. The coding tasks are checked objectively after the agent exit
 directory the agent worked in, plus a sha256 of the test file for the bug fix, so "make the tests
 pass" cannot quietly become "edit the tests".
 
+One setting has to be named before the tables: both models reasoned before answering, on every
+run. That was not a choice, and the limitations section says exactly why.
+
 | task | base, median (range) | merged, median (range) | ratio | pairings merged wins |
 |---|---|---|---|---|
-| Trello, long card | 238 s (179-322) | 199 s (148-252) | 0.82 | 75/100 |
+| Trello, long card | 238 s (179-322) | 199 s (148-252) | 0.82 | 75 of 100 |
 | Trello, short card | 190 s (121-288) | 139 s (123-211) | 0.78 | 77 of 100 |
 | Email thread | 227 s (129-1001) | 204 s (127-1013) | 0.92 | 55 of 100 |
 | Coding, write it | 78 s (61-102) | 115 s (80-162) | 1.33 | 15 of 100 |
@@ -237,11 +240,18 @@ measurement, so they are reported as an observation.
 - **The first campaign is not comparable with the others.** It ran before the benchmark comment
   was added to the long Trello card, so those numbers describe a different task. Campaigns two and
   three read the same card with the same comments.
-- **Thinking was left on.** The adapter was trained with thinking off, but pi talks to the model
-  through Ollama's OpenAI-compatible endpoint and does not send `think: false` there, so both
-  models reasoned before answering. That is identical on both sides, so the comparison holds, but
-  it inflates the generated-token counts for both and it is not how I would run the adapter in
-  production.
+- **Thinking was on, and not by choice.** The adapter was trained with thinking off, but every
+  agent run carried a reasoning trace. The cause is my configuration rather than a decision: the
+  model entries in pi's `models.json` declare only an id and a context window, so pi does not know
+  these are reasoning models and sends no thinking parameter at all, and Ollama's
+  OpenAI-compatible endpoint then applies the template default, which is thinking enabled. The
+  endpoint ignores the usual switches, too: `think: false`, `enable_thinking: false` and
+  `chat_template_kwargs.enable_thinking: false` all leave reasoning on, and only
+  `reasoning_effort: "none"` turns it off, which pi can be configured to send. The decode numbers
+  are unaffected, because both sweeps use Ollama's native `/api/generate`, where `"think": false`
+  is honoured. Both models reasoned identically, so the comparison is internally fair, but it
+  measures the adapter outside the regime it was trained in and it inflates the generated-token
+  counts on both sides. The coding task is the first thing I would re-measure with thinking off.
 - **One machine, one quantization.** These numbers are for `nvfp4` on an M4 Pro with 48 GB. The
   adapter is a weight change, so the relative token counts should survive a different quantization
   better than the wall clock does.
@@ -257,7 +267,7 @@ the agent numbers. Both interleave the two models and write their results after 
 long campaign survives an interruption.
 
 ```bash
-python bench_ollama.py --url http://127.0.0.1:11434 \
+python decode_decompose.py --url http://127.0.0.1:11434 \
     --models qwen3.8:27b-nvfp4 qwen3.8-pi:27b-nvfp4 --reps 10 --sweep
 
 python bench_pi.py --model-a macmini/qwen3.8:27b-nvfp4 \
@@ -289,8 +299,10 @@ tasks did not change; the sampling did. If I had stopped at the first pass I wou
 "1.6 to 1.9 times faster", which is wrong by a factor of two in the direction that flatters the
 thing I built.
 
-The measurement I would do next is not more repetitions of these tasks but a different question:
-whether the shorter answers ever leave something out. Ten Trello cards through both models, read
-side by side, counting what the short summaries miss. That is the failure mode this design cannot
-detect, and it is the one that would matter if I started trusting the faster tag with the real
-queue.
+The measurement I would do first is a repair rather than a new question: repeat the campaign with
+reasoning off, which takes a few lines of provider configuration in pi and one flag, because the
+adapter was trained without a reasoning trace and every run here carried one. The measurement I
+care about more asks a different question: whether the shorter answers ever leave something out.
+Ten Trello cards through both models, read side by side, counting what the short summaries miss.
+That is the failure mode this design cannot detect, and it is the one that would matter if I
+started trusting the faster tag with the real queue.
