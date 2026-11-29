@@ -17,9 +17,9 @@ time.
 
 On my [Mac mini LLM server](./2026-10-13-macmini-local-llm-setup.md) prefill runs at about 100 tok/s
 and decode at about 28 tok/s. An agent turn re-sends the whole conversation, so a turn that adds 3k
-tokens of tool output costs 30 s of prefill before the model writes anything, and the generated
-tokens are the cheap part. Halving the number of turns halves that cost, in a way that no sampling
-parameter or quantization tweak can.
+tokens of tool output costs 30 s of prefill before the model writes anything, and when the reply is
+short the generation on top is a few seconds. Halving the number of turns halves that cost, in a
+way that no sampling parameter or quantization tweak can.
 
 So the question here is narrow and answerable: **with the adapter merged in, does the same model do
 the same real work in fewer turns, and does it still run at the same speed per token?** This post
@@ -92,12 +92,17 @@ cost with the drafting effect removed, and it points at the 8-bit tensors not be
 a different kernel path from the `nvfp4` matvec the engine runs for the rest of the model, and it
 appears to cost more per byte than the format it replaces.
 
-On the other three kinds of content the merged model drafts shallower (0.77 to 0.93 of the base
-model's tokens per pass) and its passes are only 1.04 to 1.18 slower, because a pass that verifies
-fewer draft tokens does less work. The product lands at 0.74 either way. Acceptance is higher on the
-merged model everywhere, so the speculative decoder is not degraded; it drafts fewer tokens because
-the MTP head was copied through the merge and never trained against the adapter, so it predicts the
-base model's continuation and the engine's adaptive depth controller settles lower.
+On the other three kinds of content the merged model drafts shallower: 0.77 to 0.93 of the base
+model's tokens per pass, and on prose a draft depth, implied by the server's own drafted and
+accepted counters, of about 1.1 tokens per pass against 1.9. Its passes are only 1.04 to 1.18
+slower, because a pass that verifies fewer draft tokens does less work, and the product lands at
+0.74 either way. Acceptance, the share of drafted tokens the engine keeps, is higher on the merged
+model on all four contents, so the head still drafts tokens worth verifying and the speculative
+decoder is not degraded. Why the engine settles shallower on three of the four contents, these
+numbers do not establish. The untouched MTP head, copied through the merge and never trained
+against the adapter, is the obvious suspect, but a plain mismatch story would predict lower
+acceptance rather than higher, and shallower drafting by itself raises the accepted share, because
+the first tokens drafted are the likeliest kept. The depth question stays open.
 
 Where the extra bytes come from is unchanged, and the manifests pin it down exactly. `-q nvfp4` does
 not mean four bits everywhere. Ollama's create-side policy keeps the quantization-sensitive
@@ -169,6 +174,10 @@ Totals over the fifty runs per model:
 | generated tokens | 119980 | 76167 | 0.64 |
 | turns | 269 | 263 | 0.98 |
 
+The total is not an artifact of the email tail, either. Summing the five per-task medians instead of
+the raw times gives 789 s against 713 s, the same 0.90, and dropping the two heaviest email runs
+from each model moves the raw total by less than one part in a hundred.
+
 **The generated tokens are where the effect is.** The merged model writes 0.64 of the base model's
 tokens overall, and per task the medians are 0.62, 0.40, 0.66, 1.28 and 0.81: much less on the
 reading tasks, more on the coding-from-specification task. Total prompt tokens are identical,
@@ -182,10 +191,11 @@ overlap: a tie, not a win. On the coding task it is 33% slower and wins 15 pairi
 because it takes nearly twice the turns (median 5.5 against 3) and generates more tokens (1.28) for
 the same result; both models pass the tests in every run. The bug fix is a tie.
 
-**Turns fall only where the reading is long.** Median turns: 4 to 3 on the long card, 5 to 4 on the
+**Turns fall only on the two Trello cards.** Median turns: 4 to 3 on the long card, 5 to 4 on the
 short one, 8 to 8.5 on the email thread, 3 to 5.5 on the coding task, 4 to 4 on the bug fix. The
-adapter card claims fewer than half the turns per solved task; here it is a small win on two tasks
-and a clear loss on another.
+adapter card claims fewer than half the turns per solved task; here it is a small win on the two
+Trello cards, a slight rise on the email thread, a wash on the bug fix and a clear loss on the
+coding task.
 
 ## Three passes at the same measurement
 
@@ -195,15 +205,16 @@ useful thing I learned.
 | pass | design | Trello, long card | Email | Coding |
 |---|---|---|---|---|
 | first | 3 tasks, 1 run each | 0.53 | 0.63 | 1.00 |
-| second | 5 tasks, 2 runs each | 0.83 | 0.53 | 1.27 |
+| second | 5 tasks, 2 runs each | 0.83 | 0.53 | 1.26 |
 | third | 5 tasks, 10 runs each | 0.82 | 0.92 | 1.33 |
 
 The coding result settled quickly and the Trello result settled at about 0.82. The email result went
 from 0.63 to 0.53 to 0.92, which is not the adapter changing but the sample: email runs range from
 129 s to 1001 s for the base model and 127 s to 1013 s for the merged one, because some runs wander
 into an extra reading turn or a compaction. With one run per cell the ratio is whatever those two
-draws happened to be. My first pass drew a 382 s base run against a 138 s merged run and concluded
-"1.6 times faster"; ten runs say the medians are 227 s and 204 s.
+draws happened to be. On email my first pass drew 268 s against 168 s and concluded "1.6 times
+faster"; the second pass then drew a 382 s base run against a 138 s merged run, which is 2.8 times.
+Ten runs say the medians are 227 s and 204 s.
 
 So the honest headline is not the one the first pass gave: the adapter makes this model about 10%
 faster overall on my agent workload, closer to 20% on Trello triage, a wash on email and bug fixing,
@@ -223,9 +234,7 @@ exists.
   what the card is, what is done, what the next action is (rotate the exposed Hugging Face token,
   merge the blog post pull request), and that the card is overdue and still in the wrong list. The
   merged model got there in fewer turns and fewer tokens.
-- **The email thread.** Same decisions, same open questions, in both models. One earlier run of
-  the merged model reported the decode slowdown as 7% where the measurement says 26%, which is the
-  kind of error no check catches and a reader does.
+- **The email thread.** Same decisions, same open questions, in both models.
 
 The coding checks are objective. The two reading tasks were read and judged, which is not a
 measurement, so they are reported as an observation.
@@ -278,9 +287,11 @@ python bench_pi.py --model-a macmini/qwen3.8:27b-nvfp4 \
 ## What I took from it
 
 The adapter is a terseness adapter. It writes 64% of the base model's tokens and makes very nearly
-the same number of turns (269 against 263 over fifty runs each). On a machine where decode is the
-slow path, writing less is worth real time, but only in proportion to how much of the task is
-writing, and that is a smaller fraction than I assumed.
+the same number of turns (269 against 263 over fifty runs each). Writing less is worth real time,
+because at 28 tok/s a generated token costs about three and a half times a prefilled one, but only
+in proportion to how much of a task is writing. The totals put that at roughly a quarter of the
+campaign's wall clock, 36% fewer tokens buying 10% less time; the rest is prefill, tool waits and
+the email task's occasional compaction, and no terseness touches it.
 
 The final numbers, from ten runs per cell: 10% less wall clock overall, 18% and 22% on the two
 Trello cards, a tie on the email thread, 4% slower on the bug fix, and 33% slower on writing a
@@ -289,7 +300,7 @@ module from a specification. Decode is 26% slower per token, from the 8-bit tens
 larger.
 
 So the arrangement on the Mac mini is both tags, with a narrower division of labour than I first
-described: `qwen3.8-pi:27b-nvfp4` for reading and summarizing, where it is up to a fifth faster, and
+described: `qwen3.8-pi:27b-nvfp4` for reading and summarizing, where it is 18 to 22% faster, and
 `qwen3.8:27b-nvfp4` for code, where it is a third slower at the same quality, and for anything whose
 output is long.
 
