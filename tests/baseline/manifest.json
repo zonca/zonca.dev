@@ -5563,6 +5563,19 @@
     "draft": false
   },
   {
+    "source": "posts/2026-11-30-qwen38-pi-adapted-thinking-off.md",
+    "source_type": "md",
+    "canonical": "/posts/2026-11-30-qwen38-pi-adapted-thinking-off.html",
+    "title": "Thinking off: the pi-adapted Qwen 3.8 27B measured in the regime it was trained for",
+    "date": "2026-11-30",
+    "categories": [
+      "ai",
+      "llm"
+    ],
+    "aliases": [],
+    "draft": false
+  },
+  {
     "source": "posts/italian-classes-chess-san-diego-2025.md",
     "source_type": "md",
     "canonical": "/posts/italian-classes-chess-san-diego-2025.html",
