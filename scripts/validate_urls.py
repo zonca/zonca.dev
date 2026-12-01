@@ -29,6 +29,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MANIFEST = os.path.join(ROOT, "tests", "baseline", "manifest.json")
 ALIASES = os.path.join(ROOT, "tests", "baseline", "aliases.json")
 
+# Live checks re-run a few times because a fresh Workers deployment takes
+# seconds to a couple of minutes to reach every Cloudflare edge colo.
+LIVE_RETRY_PASSES = 5
+LIVE_RETRY_DELAY_SECONDS = 60
+
 failures: list[str] = []
 
 
@@ -311,7 +316,27 @@ def main() -> int:
     parser.add_argument("--allow-drafts", action="store_true", help="PR builds include draft posts")
     args = parser.parse_args()
     if args.live:
-        check_live(args.live.rstrip("/"))
+        # A fresh Workers deployment reaches the Cloudflare edge colos within
+        # seconds to a couple of minutes, and the verify job starts as soon as
+        # `wrangler deploy` returns. A just-published URL can therefore still
+        # answer 404 on the first pass (seen on main on 2026-12-01: the newest
+        # post 404'd ~20s after the deploy and was live a few minutes later).
+        # Re-check the live site up to LIVE_RETRY_PASSES times before declaring
+        # the deploy broken. The last pass decides, so a real failure still
+        # fails the run; the extra passes only delay that red signal, they do
+        # not extend any outage, because the deploy is already live by then.
+        live_passes = LIVE_RETRY_PASSES
+        for attempt in range(1, live_passes + 1):
+            failures.clear()
+            check_live(args.live.rstrip("/"))
+            if not failures or attempt == live_passes:
+                break
+            print(
+                f"\n{len(failures)} FAILURES on live pass {attempt} of {live_passes}; "
+                "the edge may still be serving the previous deployment, "
+                f"retrying in {LIVE_RETRY_DELAY_SECONDS}s"
+            )
+            time.sleep(LIVE_RETRY_DELAY_SECONDS)
     else:
         check_local(args.allow_drafts)
     if failures:
