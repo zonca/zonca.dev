@@ -311,7 +311,24 @@ def main() -> int:
     parser.add_argument("--allow-drafts", action="store_true", help="PR builds include draft posts")
     args = parser.parse_args()
     if args.live:
-        check_live(args.live.rstrip("/"))
+        # A fresh Workers deployment reaches the Cloudflare edge colos within
+        # seconds to a minute or two, and the verify job starts as soon as
+        # `wrangler deploy` returns. A just-published URL can therefore still
+        # answer 404 on the first pass (seen on main on 2026-12-01: the newest
+        # post 404'd ~20s after the deploy and was live a few minutes later).
+        # Re-check the live site a couple of times before declaring the deploy
+        # broken; the last pass decides, so a real failure still fails the run.
+        live_passes = 3
+        for attempt in range(1, live_passes + 1):
+            failures.clear()
+            check_live(args.live.rstrip("/"))
+            if not failures or attempt == live_passes:
+                break
+            print(
+                f"\n{len(failures)} FAILURES on live pass {attempt} of {live_passes}; "
+                "the edge may still be serving the previous deployment, retrying in 60s"
+            )
+            time.sleep(60)
     else:
         check_local(args.allow_drafts)
     if failures:
