@@ -1,7 +1,7 @@
 ---
 title: "Thinking off: the pi-adapted Qwen 3.8 27B measured in the regime it was trained for"
 date: 2026-11-30
-categories: [ai, llm]
+categories: [ai, llm, macmini]
 layout: post
 description: "The first benchmark of the merged pi-adapted Qwen 3.8 27B ran with reasoning accidentally on. Fixing the configuration and re-running 80 agent tasks shows the adapter is a no-thinking adapter: it gets faster and needs fewer turns with thinking off, the coding penalty halves, and the base model is the one that stumbles."
 ---

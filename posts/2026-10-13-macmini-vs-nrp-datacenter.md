@@ -1,7 +1,7 @@
 ---
 title: "Same 27B model, two worlds: Mac mini vs a data-center GPU"
 date: "2026-10-13"
-categories: [ai]
+categories: [ai, macmini]
 layout: post
 ---
 
