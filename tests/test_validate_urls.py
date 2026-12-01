@@ -29,12 +29,28 @@ def test_live_retries_transient_failures(monkeypatch):
 
     assert _run_live(monkeypatch, check_live) == 0
     assert passes == ["https://example.com"] * 3
-    assert sleeps == [60, 60]
+    assert sleeps == [validate_urls.LIVE_RETRY_DELAY_SECONDS] * 2
     assert validate_urls.failures == []
 
 
+def test_live_survives_slow_propagation(monkeypatch):
+    """Failures on every pass but the last still exit 0."""
+    sleeps = []
+    monkeypatch.setattr(validate_urls.time, "sleep", lambda s: sleeps.append(s))
+    passes = []
+
+    def check_live(base):
+        passes.append(base)
+        if len(passes) < validate_urls.LIVE_RETRY_PASSES:
+            validate_urls.fail("edge colo still serving the old version")
+
+    assert _run_live(monkeypatch, check_live) == 0
+    assert len(passes) == validate_urls.LIVE_RETRY_PASSES
+    assert len(sleeps) == validate_urls.LIVE_RETRY_PASSES - 1
+
+
 def test_live_still_fails_when_errors_persist(monkeypatch):
-    """A failure that survives every pass fails the run after 3 passes."""
+    """A failure that survives every pass fails the run after all passes."""
     sleeps = []
     monkeypatch.setattr(validate_urls.time, "sleep", lambda s: sleeps.append(s))
     passes = []
@@ -44,8 +60,8 @@ def test_live_still_fails_when_errors_persist(monkeypatch):
         validate_urls.fail("still 404")
 
     assert _run_live(monkeypatch, check_live) == 1
-    assert len(passes) == 3
-    assert sleeps == [60, 60]
+    assert len(passes) == validate_urls.LIVE_RETRY_PASSES
+    assert sleeps == [validate_urls.LIVE_RETRY_DELAY_SECONDS] * (validate_urls.LIVE_RETRY_PASSES - 1)
     assert validate_urls.failures == ["still 404"]
 
 
