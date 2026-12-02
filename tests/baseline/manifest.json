@@ -5568,6 +5568,20 @@
     "draft": false
   },
   {
+    "source": "posts/2026-11-30-ollama-04019-macmini.md",
+    "source_type": "md",
+    "canonical": "/posts/2026-11-30-ollama-04019-macmini.html",
+    "title": "Ollama 0.40.19 on the Mac mini: same speed, a better cache, one renamed runner",
+    "date": "2026-11-30",
+    "categories": [
+      "ai",
+      "llm",
+      "macmini"
+    ],
+    "aliases": [],
+    "draft": false
+  },
+  {
     "source": "posts/2026-11-30-qwen38-pi-adapted-thinking-off.md",
     "source_type": "md",
     "canonical": "/posts/2026-11-30-qwen38-pi-adapted-thinking-off.html",
