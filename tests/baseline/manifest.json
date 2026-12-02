@@ -5376,7 +5376,8 @@
     "title": "Living with a local 27B LLM on a Mac mini: capable enough and (almost) fast enough",
     "date": "2026-10-13",
     "categories": [
-      "ai"
+      "ai",
+      "macmini"
     ],
     "aliases": [],
     "draft": false
@@ -5388,7 +5389,8 @@
     "title": "Mac mini as a private LLM server: the technical setup",
     "date": "2026-10-13",
     "categories": [
-      "ai"
+      "ai",
+      "macmini"
     ],
     "aliases": [
       "/posts/2026-10-29-lfm25-24b-a2b-mac-mini"
@@ -5402,7 +5404,8 @@
     "title": "Same 27B model, two worlds: Mac mini vs a data-center GPU",
     "date": "2026-10-13",
     "categories": [
-      "ai"
+      "ai",
+      "macmini"
     ],
     "aliases": [],
     "draft": false
@@ -5543,7 +5546,8 @@
     "categories": [
       "ai",
       "llm",
-      "python"
+      "python",
+      "macmini"
     ],
     "aliases": [],
     "draft": false
@@ -5557,7 +5561,8 @@
     "categories": [
       "ai",
       "llm",
-      "python"
+      "python",
+      "macmini"
     ],
     "aliases": [],
     "draft": false
@@ -5570,7 +5575,8 @@
     "date": "2026-11-30",
     "categories": [
       "ai",
-      "llm"
+      "llm",
+      "macmini"
     ],
     "aliases": [],
     "draft": false
