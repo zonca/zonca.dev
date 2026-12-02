@@ -1,7 +1,7 @@
 ---
 title: "Living with a local 27B LLM on a Mac mini: capable enough and (almost) fast enough"
 date: "2026-10-13"
-categories: [ai]
+categories: [ai, macmini]
 layout: post
 ---
 

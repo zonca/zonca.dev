@@ -1,7 +1,7 @@
 ---
 title: "A coding-agent adapter on a local 27B model: what it changes on Trello, email and a small script"
 date: 2026-11-22
-categories: [ai, llm, python]
+categories: [ai, llm, python, macmini]
 layout: post
 description: "Hugging Face's pi-adapted Qwen 3.8 27B claims fewer turns per task. On a Mac mini where prefill runs at 100 tok/s, turns are the cost, so I merged the adapter into the base weights, kept multi-token prediction working, and measured both models on five real tasks."
 ---

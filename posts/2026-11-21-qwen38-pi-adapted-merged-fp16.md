@@ -1,7 +1,7 @@
 ---
 title: "Merging a coding-agent LoRA into Qwen 3.8 27B, and why the dtype you save it in matters"
 date: 2026-11-21
-categories: [ai, llm, python]
+categories: [ai, llm, python, macmini]
 layout: post
 description: "How to merge a PEFT LoRA into a 27B sharded checkpoint one shard at a time, why saving the result as bfloat16 silently discards most of the adapter, and how the float16 merged checkpoint becomes a native MLX nvfp4 model on an M4 Pro."
 ---
