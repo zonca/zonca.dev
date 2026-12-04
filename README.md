@@ -102,8 +102,10 @@ reachable before stops being reachable without an alias.
 ## Link checking
 
 External links in the posts are checked by [lychee](https://github.com/lycheeverse/lychee)
-in its own workflow, `.github/workflows/links.yml` (on content changes, and weekly on
-Mondays so link rot in old posts shows up by itself). Run the same check locally with:
+in its own workflow, `.github/workflows/links.yml`: on every pull request, on content
+changes to `main`, and weekly on Mondays so link rot in old posts shows up by itself. The
+`links` job is a required status check of the `Tests` ruleset, next to `build` and
+`preview`. Run the same check locally with:
 
 ```bash
 python3 scripts/check_links.py            # exit 1 if a link broke that is not known yet

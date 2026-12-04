@@ -29,9 +29,10 @@ Before committing any blog post, **always** run these checks:
   is what lets the `commit-baseline` workflow job push the regenerated `tests/baseline/`
   fixture to `main`; the key still cannot delete or rewrite `main`.
 - External link checking is a **separate** workflow, `.github/workflows/links.yml` (see
-  "Link checking" in `README.md`). It is not part of the `Tests` ruleset: a dead link in a
-  twenty-year-old post cannot block a deploy, and a broken link only fails the run when it
-  is not already listed in `tests/baseline/links.json`.
+  "Link checking" in `README.md`), and `links` is one of the required status checks of the
+  `Tests` ruleset (with `build` and `preview`). It runs on **every** pull request, so the
+  required check always reports, and a PR that adds a dead link cannot be merged. Links
+  that were already dead are in `tests/baseline/links.json`, so they never block anything.
 - For significant, experimental or multi-step work: push a topic branch and open a PR
   (PRs get a version preview + URL comment, and never touch production).
 
