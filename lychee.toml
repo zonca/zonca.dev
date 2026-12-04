@@ -46,8 +46,10 @@ exclude = [
     # and in CI instead of depending on which IP made the request.
     'https://scholar\.google\.com/',
     'https://t\.co/',
-    'https://(www\.)?journals\.elsevier\.com/',
+    'https?://(www\.)?journals\.elsevier\.com/',
     'https://docx2latex\.com/',
+    # Services that render on demand and answer 503 intermittently.
+    'https?://nbviewer\.(ipython|jupyter)\.org/',
 ]
 
 # Local build output and vendored code, in case lychee is pointed at the tree.
