@@ -156,9 +156,16 @@ def main(argv: list[str] | None = None) -> int:
                         help="where to write the lychee JSON report (default: %(default)s)")
     parser.add_argument("--lychee", help="path to the lychee binary")
     parser.add_argument("--verbose", action="store_true", help="print every failure")
+    parser.add_argument("--from-report", metavar="PATH",
+                        help="reuse an existing lychee JSON report instead of running lychee "
+                             "(e.g. the CI artifact, whose verdict is the authoritative one)")
     args = parser.parse_args(argv)
 
-    report = run_lychee(lychee_binary(args.lychee), args.input, args.report)
+    if args.from_report:
+        with open(args.from_report, encoding="utf-8") as fh:
+            report = json.load(fh)
+    else:
+        report = run_lychee(lychee_binary(args.lychee), args.input, args.report)
     failures = collect_failures(report)
     baseline = load_baseline()
 

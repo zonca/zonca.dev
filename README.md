@@ -128,6 +128,16 @@ python3 scripts/check_links.py --update   # rewrites tests/baseline/links.json
 
 That file should shrink over time. Do not add a new entry to hide a link you could fix.
 
+If a link behaves differently on GitHub's runners than on your machine, prefer recording
+it under `exclude` in `lychee.toml` with a comment saying why (that is where the login
+walls and the sites that reject datacenter IPs live), so the verdict is the same in both
+places. Otherwise, when the authoritative verdict is the one from CI, download the
+`lychee-report` artifact of the failed run and use it directly:
+
+```bash
+python3 scripts/check_links.py --update --from-report lychee-report.json
+```
+
 ## Rollback
 
 The previous Quarto site is preserved at the `quarto-with-2026-10-01` release

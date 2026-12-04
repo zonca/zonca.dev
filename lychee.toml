@@ -39,6 +39,15 @@ exclude = [
     'https://help\.openai\.com/',
     'https://cloud\.docker\.com/',       # redirects in a loop through the Docker Hub login
     'https://console\.cloud\.google\.com/',  # same, Google Cloud console login
+
+    # Verdicts that depend on the client or on where it runs: these answer
+    # 400/403 to automated clients, or fail TLS from GitHub's runners while
+    # working in a browser. Excluding them keeps the check identical locally
+    # and in CI instead of depending on which IP made the request.
+    'https://scholar\.google\.com/',
+    'https://t\.co/',
+    'https://(www\.)?journals\.elsevier\.com/',
+    'https://docx2latex\.com/',
 ]
 
 # Local build output and vendored code, in case lychee is pointed at the tree.

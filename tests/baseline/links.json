@@ -43,22 +43,6 @@
       "status": 404
     },
     {
-      "url": "http://nbviewer.ipython.org/3843014/",
-      "status": 503
-    },
-    {
-      "url": "http://nbviewer.ipython.org/6187504",
-      "status": 503
-    },
-    {
-      "url": "http://nbviewer.ipython.org/gist/zonca/9bd94d8782af037704ff",
-      "status": 503
-    },
-    {
-      "url": "http://nbviewer.jupyter.org/gist/zonca/a14af3b92ab472580f7b97b721a2251e",
-      "status": 503
-    },
-    {
       "url": "http://shop.oreilly.com/product/0636920023784.do",
       "status": 403
     },
@@ -193,7 +177,7 @@
     },
     {
       "url": "https://nbviewer.jupyter.org/github/zonca/mapsims_tutorials/tree/master/",
-      "status": 503
+      "status": 404
     },
     {
       "url": "https://portal.usecustos.org/"
