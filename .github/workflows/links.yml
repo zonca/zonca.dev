@@ -2,8 +2,9 @@ name: Link check
 
 # External link checking only. URL integrity (canonical URLs, legacy aliases,
 # redirects) is covered by the deploy workflow; this one looks at the links
-# inside the posts. It runs on content changes and once a week, so link rot in
-# old posts shows up without waiting for someone to touch them.
+# inside the posts. It runs on every pull request, on content changes to main,
+# and once a week, so link rot in old posts shows up without waiting for
+# someone to touch them.
 #
 # A broken link fails the job unless it is listed in tests/baseline/links.json,
 # which records the links that were already dead when the check was introduced.
@@ -13,15 +14,9 @@ on:
   workflow_dispatch:
   schedule:
     - cron: "23 6 * * 1"
+  # No path filter here on purpose: this job is a required status check, and a
+  # filtered workflow that never runs would leave the PR waiting forever.
   pull_request:
-    paths:
-      - "posts/**"
-      - "ai/**"
-      - "*.qmd"
-      - "lychee.toml"
-      - "scripts/check_links.py"
-      - "tests/baseline/links.json"
-      - ".github/workflows/links.yml"
   push:
     branches:
       - main
