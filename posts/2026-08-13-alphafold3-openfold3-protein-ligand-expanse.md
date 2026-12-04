@@ -59,8 +59,8 @@ Docs and README are available at:
 
 Data is published and can be found at the
 [Hugging Face dataset](https://huggingface.co/datasets/zonca/openfold3-mcl1-expanse)
-and [Zenodo DOI 10.5281/zenodo.21926059](https://doi.org/10.5281/zenodo.21926059), both referenced
-from the GitHub README.
+and [Zenodo DOI 10.5281/zenodo.21926058](https://doi.org/10.5281/zenodo.21926058) (concept DOI, always
+the latest version), both referenced from the GitHub README.
 
 Analysis results and a reproducible script are in the repo (`analysis/RESULTS.md`,
 `mcl1_ensemble_metrics.csv`, `analyze_ensemble.py`).
@@ -97,5 +97,6 @@ predictions gives corr = -0.46 over the 19 measured predictions. The corrected s
 per-prediction table and full statistics are in
 [analysis/RESULTS.md](https://github.com/zonca/openfold3-mcl1-expanse/blob/main/analysis/RESULTS.md)
 in the [openfold3-mcl1-expanse repo](https://github.com/zonca/openfold3-mcl1-expanse); the
-[Hugging Face dataset](https://huggingface.co/datasets/zonca/openfold3-mcl1-expanse) carries the
-corrected metrics too.
+[Hugging Face dataset](https://huggingface.co/datasets/zonca/openfold3-mcl1-expanse) and a new
+Zenodo version (v1.1, [DOI 10.5281/zenodo.24812128](https://doi.org/10.5281/zenodo.24812128)) carry
+the corrected metrics too, while Zenodo v1.0 keeps the original files for provenance.
