@@ -1,0 +1,293 @@
+{
+  "_comment": "Known-broken external links, checked by scripts/check_links.py. CI fails on any broken link that is not listed here. Regenerate with `python3 scripts/check_links.py --update`; this file should shrink as old posts are fixed.",
+  "updated": "2026-12-03",
+  "known_broken": [
+    {
+      "url": "http://bit.ly/ml-ec2-ipynb",
+      "status": 301
+    },
+    {
+      "url": "http://clviewer.herokuapp.com/",
+      "status": 404
+    },
+    {
+      "url": "http://clviewer.herokuapp.com/6599016",
+      "status": 404
+    },
+    {
+      "url": "http://docs.ansible.com/ansible/intro_installation.html#getting-ansible",
+      "status": 404
+    },
+    {
+      "url": "http://docs.docker.io/en/latest/installation/ubuntulinux/#ubuntu-precise",
+      "status": 404
+    },
+    {
+      "url": "http://howto.ccs.neu.edu/howto/windows/ssh-port-tunneling-with-putty/",
+      "status": 500
+    },
+    {
+      "url": "http://ipython.org/ipython-doc/dev/api/generated/IPython.parallel.client.view.html?highlight=apply_async#IPython.parallel.client.view.LoadBalancedView",
+      "status": 404
+    },
+    {
+      "url": "http://ipython.org/ipython-doc/dev/interactive/htmlnotebook.html",
+      "status": 404
+    },
+    {
+      "url": "http://ipython.org/ipython-doc/stable/parallel/",
+      "status": 404
+    },
+    {
+      "url": "http://ipython.org/notebook.html",
+      "status": 404
+    },
+    {
+      "url": "http://nbviewer.ipython.org/3843014/",
+      "status": 503
+    },
+    {
+      "url": "http://nbviewer.ipython.org/6187504",
+      "status": 503
+    },
+    {
+      "url": "http://nbviewer.ipython.org/gist/zonca/9bd94d8782af037704ff",
+      "status": 503
+    },
+    {
+      "url": "http://nbviewer.jupyter.org/gist/zonca/a14af3b92ab472580f7b97b721a2251e",
+      "status": 503
+    },
+    {
+      "url": "http://shop.oreilly.com/product/0636920023784.do",
+      "status": 403
+    },
+    {
+      "url": "http://software-carpentry.org/blog/2014/01/code-review-round-2.html",
+      "status": 404
+    },
+    {
+      "url": "http://software-carpentry.org/v5/setup.html",
+      "status": 404
+    },
+    {
+      "url": "http://stackoverflow.com/questions/2380073/how-to-identify-what-function-call-raise-an-exception-in-python",
+      "status": 403
+    },
+    {
+      "url": "http://toolkit.globus.org/toolkit/docs/latest-stable/admin/install/#install-toolkit",
+      "status": 404
+    },
+    {
+      "url": "http://toolkit.globus.org/toolkit/docs/latest-stable/gridftp/user/#gridftp-user-basic",
+      "status": 404
+    },
+    {
+      "url": "http://trac6.assembla.com/pyfits/changeset/844",
+      "status": 404
+    },
+    {
+      "url": "http://trac6.assembla.com/pyfits/ticket/49",
+      "status": 404
+    },
+    {
+      "url": "http://www.sciops.esa.int/wikiSI/planckpla/index.php?title=Frequency_maps_angular_power_spectra&instance=Planck_Public_PLA",
+      "status": 404
+    },
+    {
+      "url": "http://www.sdsc.edu/services/it/cloud.html",
+      "status": 404
+    },
+    {
+      "url": "https://access-ci.org/allocations/",
+      "status": 404
+    },
+    {
+      "url": "https://askubuntu.com/questions/48129/how-to-create-a-restricted-ssh-user-for-port-forwarding",
+      "status": 403
+    },
+    {
+      "url": "https://authors.acm.org/",
+      "status": 403
+    },
+    {
+      "url": "https://blink.ucsd.edu/technology/security/services/two-step-login/guide.html#token",
+      "status": 404
+    },
+    {
+      "url": "https://blocktogether.org/"
+    },
+    {
+      "url": "https://dev.portal.usecustos.org/"
+    },
+    {
+      "url": "https://dl.acm.org/doi/10.1145/3626203.3670558",
+      "status": 403
+    },
+    {
+      "url": "https://docs.jetstream-cloud.org/ui/cli/openrc/",
+      "status": 404
+    },
+    {
+      "url": "https://docs.seqera.io/platform/compute-environments/hpc/",
+      "status": 404
+    },
+    {
+      "url": "https://docs.seqera.io/platform/getting-started/install-cli/",
+      "status": 404
+    },
+    {
+      "url": "https://doi.org/10.1093/mnras/stae1031",
+      "status": 403
+    },
+    {
+      "url": "https://github.com/kaltura/nginx-vod-module#debianubuntu-deb-package",
+      "status": 404
+    },
+    {
+      "url": "https://github.com/kubernetes-sigs/kubespray/blob/master/docs/flatcar.md",
+      "status": 404
+    },
+    {
+      "url": "https://github.com/kubernetes-sigs/kubespray/blob/master/docs/getting-started.md#adding-nodes",
+      "status": 404
+    },
+    {
+      "url": "https://github.com/marketplace/actions/debugging-with-ssh",
+      "status": 404
+    },
+    {
+      "url": "https://github.com/openai/codex/blob/main/docs/codex-cli-reference.md",
+      "status": 404
+    },
+    {
+      "url": "https://github.com/zonca/overleaf_largedoc_main/actions/runs/519568514",
+      "status": 404
+    },
+    {
+      "url": "https://github.com/zonca/singularity_github_ci/runs/6718361783?check_suite_focus=true",
+      "status": 404
+    },
+    {
+      "url": "https://holzhaus.github.io/sphinx-multiversion/master/index.html",
+      "status": 404
+    },
+    {
+      "url": "https://iu.jetstream-cloud.org/project/api_access/"
+    },
+    {
+      "url": "https://jetstream-cloud.org/allocations.php",
+      "status": 404
+    },
+    {
+      "url": "https://jetstream-cloud.org/support/training.php",
+      "status": 404
+    },
+    {
+      "url": "https://jupyter-ai.readthedocs.io/en/latest/users/openrouter.html",
+      "status": 404
+    },
+    {
+      "url": "https://medium.com/@ayushya/move-directory-from-one-repository-to-another-preserving-git-history-d210fa049d4b",
+      "status": 403
+    },
+    {
+      "url": "https://nbviewer.jupyter.org/github/zonca/mapsims_tutorials/tree/master/",
+      "status": 503
+    },
+    {
+      "url": "https://portal.usecustos.org/"
+    },
+    {
+      "url": "https://pysm3.readthedocs.io/en/latest/preprocess-templates/gnilc_dust_logpoltens_templates.html",
+      "status": 404
+    },
+    {
+      "url": "https://sciencegateways.org/-/tech-blog-kubernetes-and-jupyterhub-on-jetstream",
+      "status": 404
+    },
+    {
+      "url": "https://sciencegateways.org/web/gateways2020",
+      "status": 404
+    },
+    {
+      "url": "https://software.xsede.org/production/CA/CA-install.html"
+    },
+    {
+      "url": "https://stackoverflow.com/questions/12481639/remove-files-from-git-commit",
+      "status": 403
+    },
+    {
+      "url": "https://stackoverflow.com/questions/42792240/dockerhub-create-automated-build-step-stuck-at-creating",
+      "status": 403
+    },
+    {
+      "url": "https://stash.run/docs/v2021.03.17/concepts/crds/backupconfiguration/",
+      "status": 404
+    },
+    {
+      "url": "https://stash.run/docs/v2021.03.17/guides/latest/backends/s3/",
+      "status": 404
+    },
+    {
+      "url": "https://stash.run/docs/v2021.03.17/guides/latest/volumes/overview/",
+      "status": 404
+    },
+    {
+      "url": "https://stash.run/docs/v2021.03.17/setup/install/community/",
+      "status": 404
+    },
+    {
+      "url": "https://tolisec.com/yarn-botnet/",
+      "status": 404
+    },
+    {
+      "url": "https://trilinos.github.io/pytrilinos.html",
+      "status": 404
+    },
+    {
+      "url": "https://www.akadia.com/services/ssh_putty.html/",
+      "status": 404
+    },
+    {
+      "url": "https://www.authorea.com/",
+      "status": 403
+    },
+    {
+      "url": "https://www.esa.int/Science_Exploration/Space_Science/Planck",
+      "status": 404
+    },
+    {
+      "url": "https://www.linkedin.com/in/andreazonca/",
+      "status": 999
+    },
+    {
+      "url": "https://www.nersc.gov/users/computational-systems/hopper/cluster-compatibility-mode/",
+      "status": 404
+    },
+    {
+      "url": "https://www.nersc.gov/users/computational-systems/pdsf/software-and-tools/hosting-webpages/",
+      "status": 404
+    },
+    {
+      "url": "https://www.npmjs.com/package/@openai/codex",
+      "status": 403
+    },
+    {
+      "url": "https://www.paypal.com/donate/?hosted_button_id=4EVTMZYCRWQ6N",
+      "status": 403
+    },
+    {
+      "url": "https://www.unidata.ucar.edu/community/desouza/#2023",
+      "status": 404
+    },
+    {
+      "url": "https://www.xsede.org/web/xup/allocations-overview#types-trial",
+      "status": 404
+    },
+    {
+      "url": "https://www2.kek.jp/qup/en/member/dehaan.html",
+      "status": 404
+    }
+  ]
+}

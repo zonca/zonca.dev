@@ -20,3 +20,6 @@ site_libs/
 __pycache__/
 .env
 .claude/
+
+# Output of scripts/check_links.py
+lychee-report.json

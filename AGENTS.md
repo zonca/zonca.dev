@@ -9,7 +9,10 @@ here; there is no GEMINI.md anymore.
 Before committing any blog post, **always** run these checks:
 
 1. **Validate front matter**: Ensure `title`, `date`, `categories`, and `layout` are present and correct.
-2. **Check all links**: Extract every URL from the post and verify each returns HTTP 200 (or 401 for API endpoints requiring auth). Fix any broken links before committing.
+2. **Check all links**: run `python3 scripts/check_links.py` (lychee; see "Link checking"
+   in `README.md`). It fails on every external link that is broken and not already in
+   `tests/baseline/links.json`, so a new or edited post must come out clean: fix the
+   link, do not add it to the baseline.
 3. **Verify code blocks**: Ensure all fenced code blocks have a language tag and that commands are syntactically valid.
 4. **Check for secrets and email addresses**: Scan the post for API keys, tokens, passwords and email addresses (never publish an email address). Never commit secrets to version control.
 
@@ -25,6 +28,10 @@ Before committing any blog post, **always** run these checks:
   key `baseline manifest bot (workflow push to main)` is a bypass actor of `Tests` only, which
   is what lets the `commit-baseline` workflow job push the regenerated `tests/baseline/`
   fixture to `main`; the key still cannot delete or rewrite `main`.
+- External link checking is a **separate** workflow, `.github/workflows/links.yml` (see
+  "Link checking" in `README.md`). It is not part of the `Tests` ruleset: a dead link in a
+  twenty-year-old post cannot block a deploy, and a broken link only fails the run when it
+  is not already listed in `tests/baseline/links.json`.
 - For significant, experimental or multi-step work: push a topic branch and open a PR
   (PRs get a version preview + URL comment, and never touch production).
 

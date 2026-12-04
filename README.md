@@ -99,6 +99,35 @@ Never rename or remove a post file; if a slug must change, add the old one as an
 CI enforces this: `scripts/check_url_history.py` fails the build if a URL that was
 reachable before stops being reachable without an alias.
 
+## Link checking
+
+External links in the posts are checked by [lychee](https://github.com/lycheeverse/lychee)
+in its own workflow, `.github/workflows/links.yml` (on content changes, and weekly on
+Mondays so link rot in old posts shows up by itself). Run the same check locally with:
+
+```bash
+python3 scripts/check_links.py            # exit 1 if a link broke that is not known yet
+python3 scripts/check_links.py --verbose  # also list the links already known to be broken
+LYCHEE_BIN=/path/to/lychee python3 scripts/check_links.py   # if lychee is not on PATH
+```
+
+The check covers `posts/*.md`, the `.qmd` pages and `ai/*.qmd`. Only external links are
+checked: internal URLs are covered by `validate_urls.py` and `check_url_history.py`, and
+lychee cannot resolve the extensionless canonical URLs locally. Placeholder URLs from
+tutorials (`xxx-xxx-xxx-xxx.compute.cloud.sdsc.edu`, `your.jupyterhub.com`, ...) are
+excluded in `lychee.toml`.
+
+Links that were already dead when the check was introduced are listed in
+`tests/baseline/links.json`, so CI only fails on links that broke since. When fixing an
+old post, or when a link cannot be fixed (a site that no longer exists), regenerate the
+baseline:
+
+```bash
+python3 scripts/check_links.py --update   # rewrites tests/baseline/links.json
+```
+
+That file should shrink over time. Do not add a new entry to hide a link you could fix.
+
 ## Rollback
 
 The previous Quarto site is preserved at the `quarto-with-2026-10-01` release

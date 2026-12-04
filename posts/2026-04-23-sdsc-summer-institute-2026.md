@@ -16,7 +16,7 @@ The [SDSC HPC and Data Science Summer Institute 2026](https://www.sdsc.edu/event
 
 ## What You'll Learn
 
-The institute offers hands-on tutorials on the [Expanse supercomputer](https://www.sdsc.edu/hpc/expanse/index.html) covering:
+The institute offers hands-on tutorials on the [Expanse supercomputer](https://www.sdsc.edu/systems/expanse/) covering:
 
 - **Parallel Computing** with MPI & OpenMP
 - **High Throughput Computing**
