@@ -15,6 +15,12 @@ max_retries = 2
 retry_wait_time = 2
 max_concurrency = 32
 
+# A 403 or a 429 is a site refusing automated clients (Stack Overflow, ACM,
+# LinkedIn, Medium, mybinder and friends all do), not a dead link: a reader
+# with a browser still gets the page. Without this the check fails on hosts
+# that work perfectly well and the baseline fills up with them.
+accept = ["200..=299", "403", "429"]
+
 # Private and loopback addresses are placeholders in tutorials, never targets.
 exclude_all_private = true
 
@@ -40,14 +46,13 @@ exclude = [
     'https://cloud\.docker\.com/',       # redirects in a loop through the Docker Hub login
     'https://console\.cloud\.google\.com/',  # same, Google Cloud console login
 
-    # Verdicts that depend on the client or on where it runs: these answer
-    # 400/403 to automated clients, or fail TLS from GitHub's runners while
-    # working in a browser. Excluding them keeps the check identical locally
-    # and in CI instead of depending on which IP made the request.
-    'https://scholar\.google\.com/',
-    'https://t\.co/',
-    'https?://(www\.)?journals\.elsevier\.com/',
+    # Verdicts that depend on the client or on where it runs even with the
+    # 403/429 acceptance above: they answer 400 to automated clients, or fail
+    # TLS from GitHub's runners while working in a browser. Excluding them
+    # keeps the check identical locally and in CI instead of depending on
+    # which IP made the request.
     'https://docx2latex\.com/',
+    'https?://(www\.)?journals\.elsevier\.com/',  # 400 to automated clients
     # Services that render on demand and answer 503 intermittently.
     'https?://nbviewer\.(ipython|jupyter)\.org/',
 ]

@@ -43,20 +43,12 @@
       "status": 404
     },
     {
-      "url": "http://shop.oreilly.com/product/0636920023784.do",
-      "status": 403
-    },
-    {
       "url": "http://software-carpentry.org/blog/2014/01/code-review-round-2.html",
       "status": 404
     },
     {
       "url": "http://software-carpentry.org/v5/setup.html",
       "status": 404
-    },
-    {
-      "url": "http://stackoverflow.com/questions/2380073/how-to-identify-what-function-call-raise-an-exception-in-python",
-      "status": 403
     },
     {
       "url": "http://toolkit.globus.org/toolkit/docs/latest-stable/admin/install/#install-toolkit",
@@ -87,14 +79,6 @@
       "status": 404
     },
     {
-      "url": "https://askubuntu.com/questions/48129/how-to-create-a-restricted-ssh-user-for-port-forwarding",
-      "status": 403
-    },
-    {
-      "url": "https://authors.acm.org/",
-      "status": 403
-    },
-    {
       "url": "https://blink.ucsd.edu/technology/security/services/two-step-login/guide.html#token",
       "status": 404
     },
@@ -103,10 +87,6 @@
     },
     {
       "url": "https://dev.portal.usecustos.org/"
-    },
-    {
-      "url": "https://dl.acm.org/doi/10.1145/3626203.3670558",
-      "status": 403
     },
     {
       "url": "https://docs.jetstream-cloud.org/ui/cli/openrc/",
@@ -119,10 +99,6 @@
     {
       "url": "https://docs.seqera.io/platform/getting-started/install-cli/",
       "status": 404
-    },
-    {
-      "url": "https://doi.org/10.1093/mnras/stae1031",
-      "status": 403
     },
     {
       "url": "https://github.com/kaltura/nginx-vod-module#debianubuntu-deb-package",
@@ -172,8 +148,8 @@
       "status": 404
     },
     {
-      "url": "https://medium.com/@ayushya/move-directory-from-one-repository-to-another-preserving-git-history-d210fa049d4b",
-      "status": 403
+      "url": "https://osf.io/gkz9v/download",
+      "status": 500
     },
     {
       "url": "https://portal.usecustos.org/"
@@ -192,14 +168,6 @@
     },
     {
       "url": "https://software.xsede.org/production/CA/CA-install.html"
-    },
-    {
-      "url": "https://stackoverflow.com/questions/12481639/remove-files-from-git-commit",
-      "status": 403
-    },
-    {
-      "url": "https://stackoverflow.com/questions/42792240/dockerhub-create-automated-build-step-stuck-at-creating",
-      "status": 403
     },
     {
       "url": "https://stash.run/docs/v2021.03.17/concepts/crds/backupconfiguration/",
@@ -230,10 +198,6 @@
       "status": 404
     },
     {
-      "url": "https://www.authorea.com/",
-      "status": 403
-    },
-    {
       "url": "https://www.esa.int/Science_Exploration/Space_Science/Planck",
       "status": 404
     },
@@ -248,14 +212,6 @@
     {
       "url": "https://www.nersc.gov/users/computational-systems/pdsf/software-and-tools/hosting-webpages/",
       "status": 404
-    },
-    {
-      "url": "https://www.npmjs.com/package/@openai/codex",
-      "status": 403
-    },
-    {
-      "url": "https://www.paypal.com/donate/?hosted_button_id=4EVTMZYCRWQ6N",
-      "status": 403
     },
     {
       "url": "https://www.unidata.ucar.edu/community/desouza/#2023",
