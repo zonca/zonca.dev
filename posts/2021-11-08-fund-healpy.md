@@ -51,7 +51,7 @@ Funds will cover extra hours on top of my work week that I will dedicate exclusi
 * fix bugs
 * review Pull Requests with code contributions
 * work on the re-factoring from a HEALPix C++ to a `ducc` backend
-* [write tutorials on how to use `healpy` for CMB data analysis](https://zonca.dev/categories/#healpy)
+* [write tutorials on how to use `healpy` for CMB data analysis](https://www.zonca.dev/categories/healpy)
 * [answer `healpy`-related questions on Stack Overflow](https://stackoverflow.com/users/597609/andrea-zonca?tab=answers)
 
 ## Feedback

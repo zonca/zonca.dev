@@ -17,8 +17,8 @@ title: Export google analytics data via API with Python
  Clone the latest version of the API client from:
  <br/>
  <br/>
- <a href="https://code.google.com/p/google-api-python-client">
-  https://code.google.com/p/google-api-python-client
+ <a href="https://github.com/google/google-api-python-client">
+  https://github.com/google/google-api-python-client
  </a>
  <br/>
  <br/>

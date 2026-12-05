@@ -9,9 +9,12 @@ here; there is no GEMINI.md anymore.
 Before committing any blog post, **always** run these checks:
 
 1. **Validate front matter**: Ensure `title`, `date`, `categories`, and `layout` are present and correct.
-2. **Check all links**: Extract every URL from the post and verify each returns HTTP 200 (or 401 for API endpoints requiring auth). Fix any broken links before committing.
+2. **Check all links**: run `python3 scripts/check_links.py` (lychee; see "Link checking"
+   in `README.md`). It fails on every external link that is broken and not already in
+   `tests/baseline/links.json`, so a new or edited post must come out clean: fix the
+   link, do not add it to the baseline.
 3. **Verify code blocks**: Ensure all fenced code blocks have a language tag and that commands are syntactically valid.
-4. **Check for secrets**: Scan the post for API keys, tokens, or passwords. Never commit secrets to version control.
+4. **Check for secrets and email addresses**: Scan the post for API keys, tokens, passwords and email addresses (never publish an email address). Never commit secrets to version control.
 
 ## Commit and push workflow
 
@@ -25,6 +28,11 @@ Before committing any blog post, **always** run these checks:
   key `baseline manifest bot (workflow push to main)` is a bypass actor of `Tests` only, which
   is what lets the `commit-baseline` workflow job push the regenerated `tests/baseline/`
   fixture to `main`; the key still cannot delete or rewrite `main`.
+- External link checking is a **separate** workflow, `.github/workflows/links.yml` (see
+  "Link checking" in `README.md`), and `links` is one of the required status checks of the
+  `Tests` ruleset (with `build` and `preview`). It runs on **every** pull request, so the
+  required check always reports, and a PR that adds a dead link cannot be merged. Links
+  that were already dead are in `tests/baseline/links.json`, so they never block anything.
 - For significant, experimental or multi-step work: push a topic branch and open a PR
   (PRs get a version preview + URL comment, and never touch production).
 
@@ -46,13 +54,36 @@ Before committing any blog post, **always** run these checks:
 
 All existing URLs are frozen and verified in CI:
 
-- Post URLs are `/posts/<source-basename>` (with and without `.html`). They are derived from
-  the source basename, **never** from a legacy `slug:` field.
+- Post URLs are `/posts/<source-basename>`. They are derived from the source basename,
+  **never** from a legacy `slug:` field. The old `/posts/<source-basename>.html` form is kept
+  alive as a **permanent 301** to the extensionless URL, because the pre-Astro site published
+  those URLs and Google had them indexed.
 - Never rename, move or delete a post file. If a slug must change, add the old path as an
   `aliases:` entry in the new front matter — `public/_redirects` is generated from the
   baseline manifest (`tests/baseline/aliases.json`), and `scripts/baseline_manifest.py`
   regenerates it from source front matter.
 - `draft: true` posts stay off production but appear in PR previews.
+- `scripts/baseline_manifest.py` also derives the old Fastpages URL `/YYYY/MM/<slug>` from each
+  post's `slug:` and `date:` (explicit `aliases:` win), and `scripts/prepare_pages.py` writes every
+  alias in three spellings (bare, trailing slash, `.html`) plus `/posts/<name>.ipynb` for notebook
+  posts, because Cloudflare `_redirects` matches paths exactly. Every redirect target is the final
+  extensionless URL, so a redirect is always one hop.
+- `scripts/prepare_pages.py` runs **before** the build and can only emit rules for the pages it
+  knows from the baseline manifest (posts and root pages). The Astro generated routes
+  (`/categories/<category>`, `/page/<n>`, `/search`) are therefore covered by a second pass,
+  `scripts/generate_redirects.py`, which runs **after** `astro build`, walks `dist/` and appends
+  `<url>.html -> <url> 301` for every built route that has no rule yet. It derives the route list
+  from the real build output instead of re-implementing the sitemap logic in Python, so new route
+  types are covered automatically. Without it those `.html` URLs answered **307** (Cloudflare
+  `html_handling` treats a subdirectory route as a temporary move), which left them in Google's
+  index as duplicates. That was the Search Console duplicate cluster fixed on 2026-11-17.
+- Trailing slash forms (`/about/`, `/posts/<slug>/`) are **not** redirected by a rule: Cloudflare
+  answers them with its own 307 and the URL Inspection API shows Google has never indexed one
+  (`/about/`, `/posts/<slug>/`, `/categories/<c>/` all report "URL is unknown to Google"), so
+  rules for them would spend half of the `_redirects` budget for nothing.
+- `_redirects` budget: Cloudflare allows 2000 static rules. `generate_redirects.py` fails the
+  build above 1900 and tells you to move the legacy aliases to Cloudflare Bulk Redirects instead
+  of silently shipping a truncated file. Current size is printed on every build.
 - CI regenerates and commits the `tests/baseline/` fixture automatically after
   every merge to `main` (the `commit-baseline` job of
   `.github/workflows/astro-deploy.yml`, commit
@@ -77,12 +108,45 @@ All existing URLs are frozen and verified in CI:
 - Build pipeline (`npm run build`): `scripts/prepare_notebooks.py` (converts `.ipynb`
   without executing; front matter read from first raw/markdown cell) →
   `scripts/prepare_pages.py` (copies QMD posts, root pages, assets, generates
-  `public/_redirects` and `llms.txt`/`.well-known`) → `astro build`.
+  `public/_redirects`, `robots.txt`, `llms.txt`/`.well-known`) → `astro build` →
+  `scripts/generate_redirects.py` (appends the `.html` 301 rules for the built routes).
+  CI runs `npm run build`, so local and production builds cannot drift.
 - Validation: `python3 scripts/validate_urls.py` (dist) and `--live https://www.zonca.dev`
-  (production; run by CI after every deploy: 424 canonical URLs + 249 aliases).
+  (production; run by CI after every deploy, over every canonical URL and every alias).
 - Notebooks: never execute them during builds; stored outputs (text/markdown/HTML/PNG/SVG)
   render as static content. Fix broken notebook output by editing the stored output.
 - The previous Quarto site is preserved in the `quarto-with-2026-10-01` release for rollback.
+
+## Search engine hygiene (Search Console)
+
+One source of truth per detail, so Search Console stops reporting duplicates:
+
+- **Canonical URL of every page is the extensionless one** (`/posts/x`, `/about`,
+  `/categories/python`, `/page/3`), except `/ai/`, which is a directory route and stays with
+  the trailing slash. `<link rel="canonical">`, the sitemap, the internal links and the
+  `.html` rules must agree; `validate_urls.py` enforces the first two on every build.
+- **Sitemap** (`src/pages/sitemap.xml.ts`): every entry carries `<lastmod>` where an honest
+  date exists. Posts use their `date:`, list pages use the date of the newest post they show
+  (so publishing a post refreshes exactly the pages that changed), and static pages carry
+  none, because an invented build date teaches Google to ignore the field. `/search` is
+  deliberately absent.
+- **`/search` is `noindex, follow`** (the `noindex` prop of `Base.astro`). It is a client side
+  UI with no content of its own, so it must stay out of both the index and the sitemap. Do not
+  also disallow it in `robots.txt`: a disallowed URL cannot be recrawled, so Google would never
+  see the `noindex`.
+- **Structured data**: `Base.astro` emits `WebSite` + `Person` JSON-LD on every page (with a
+  `SearchAction` pointing at `/search?q=`). There is no `BlogPosting`, on purpose: Google's
+  Article rich result additionally requires a per post `image`, which posts do not have, so it
+  would create an enhancement report without producing any enriched result. Add `BlogPosting`
+  only together with a real per post image field.
+- Verification: `python3 scripts/validate_urls.py --live https://www.zonca.dev` fails if a
+  `.html` variant answers anything but `301`, if the sitemap has no `<lastmod>`, or if the
+  sitemap still lists `/search`.
+- The audit that produced these rules (numbers per coverage state, the URL Inspection
+  workflow, the Search Console project number) is kept in Andrea's private notes, not in
+  this repository. The invariants it produced are re-checked on every deploy by
+  `validate_urls.py --live`, so a regression here fails the pipeline rather than waiting
+  for the next audit.
 
 ## Creating a new blog post
 
@@ -129,6 +193,14 @@ layout: post
 - Keep an introductory paragraph right after the front matter that summarizes what the post is about.
 - Use bullet points and numbered lists for step-by-step instructions.
 - Link to relevant resources (GitHub repos, documentation, gists) inline.
+- **Wrap prose under 100 characters per line.** It keeps the Markdown readable in a
+  terminal and in review diffs, and it is how the existing posts read. Do not reflow
+  paragraphs you are not changing: that turns a one line edit into a whole block diff.
+- **Link to another post as `./YYYY-MM-DD-slug.md`**, the relative path to the post source.
+  `src/plugins/internal-links.mjs` rewrites it to the canonical extensionless
+  `/posts/<slug>` at build time and keeps any `#anchor` and query string. It also accepts
+  `foo.md`, `/posts/foo.md`, `/posts/foo.html` and `/posts/foo/`, but the relative source
+  form is the convention: never type the final public URL by hand.
 - For images, use paths relative to the post's directory (e.g., `img/screenshot.png`). Avoid absolute paths like `/img/...`.
 - Use `---` horizontal rules to separate major sections.
 
@@ -155,6 +227,12 @@ Notebook posts are `posts/*.ipynb`, converted to Markdown at build time by
   breaks any link already shared to it.
 - Do not repeat a heading text inside one notebook. Astro appends `-1` to the
   duplicate, and that suffix shifts whenever a heading is inserted before it.
+
+### Never publish an email address
+
+Never write Andrea's email address (or any email address) in a post. For contact, link his SDSC page:
+`https://www.sdsc.edu/research/researcher_spotlight/zonca_andrea.html`. Check for `@` in the post before
+committing.
 
 ### Scripts and code
 

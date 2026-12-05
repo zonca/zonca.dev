@@ -49,6 +49,6 @@ END to process al file and then print results
 <br/>
 tutorial on using awk from the command line:
 <br/>
-<a href="http://www.vectorsite.net/tsawk_3.html#m1" target="_blank" title="awk tutorial">
+<a href="https://web.archive.org/web/2020/http://www.vectorsite.net/tsawk_3.html#m1" target="_blank" title="awk tutorial">
  http://www.vectorsite.net/tsawk_3.html#m1
 </a>

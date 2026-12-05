@@ -17,5 +17,9 @@ site_libs/
 .gemini/
 
 .venv
+__pycache__/
 .env
 .claude/
+
+# Output of scripts/check_links.py
+lychee-report.json

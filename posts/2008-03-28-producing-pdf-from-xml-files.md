@@ -22,7 +22,7 @@ title: Producing PDF from XML files
  <br/>
  <br/>
  The quick and dirty way to produce PDF could be printing them from Firefox, but an interesting option is to use
- <a href="http://http://cyberelk.net/tim/software/xmlto/" title="xmlto homepage">
+ <a href="https://pagure.io/xmlto" title="xmlto homepage">
   xmlto
  </a>
  , a script for running a XSL transformation and render an XML in PDF or other formats. It would be interesting to test this script and understand if it needs just docbook XML input or any XML.

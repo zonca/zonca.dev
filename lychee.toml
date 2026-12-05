@@ -1,9 +1,67 @@
+# Configuration for lychee, the external link checker.
+#
+# Entry point: `python3 scripts/check_links.py` (local) and the
+# `.github/workflows/links.yml` workflow (CI). The script adds the structural
+# options that depend on the checkout (`--root-dir`, `--scheme`, fallback
+# extensions, JSON output); everything below is about what counts as broken.
+#
+# Only *external* links are checked here. Internal links are covered by
+# `scripts/validate_urls.py` and `scripts/check_url_history.py`, so the script
+# restricts lychee to http/https and root-relative links are resolved to the
+# source tree only to keep lychee from erroring on them.
+
+timeout = 30
+max_retries = 2
+retry_wait_time = 2
+max_concurrency = 32
+
+# A 403 or a 429 is a site refusing automated clients (Stack Overflow, ACM,
+# LinkedIn, Medium, mybinder and friends all do), not a dead link: a reader
+# with a browser still gets the page. Without this the check fails on hosts
+# that work perfectly well and the baseline fills up with them.
+accept = ["200..=299", "403", "429"]
+
+# Private and loopback addresses are placeholders in tutorials, never targets.
+exclude_all_private = true
+
+# URLs that can never be verified by an automated client: templates and
+# placeholders that are unresolvable by design, and pages that only answer to
+# a logged-in browser. Anything that is merely *currently* broken belongs in
+# tests/baseline/links.json instead, so that the check keeps running on it and
+# the list can shrink.
+exclude = [
+    # Placeholder hosts from tutorial snippets.
+    '^https?://[^/]*(xxx|yyy)',          # xxx-xxx-xxx-xxx.compute.cloud.sdsc.edu, js-xxx-yyy.jetstream-cloud.org
+    '^https?://(your|jupyterhub-address)\.',  # your.jupyterhub.com, your.domain.org, jupyterhub-address.edu
+    '^https?://bucket-name',             # bucket-name.s3-us-west-1.amazonaws.com
+    'YOURUSERNAME',                      # github.com/YOURUSERNAME/...
+    'github\.com/myorganization/',       # github.com/myorganization/myrepo/settings/hooks
+    'github\.com/sdsc/sdsc-summer-institute-2017/pull/N',  # literal "pull/N" placeholder
+
+    # Login walls and pages that only render with a browser session.
+    'https://github\.com/organizations/new',
+    'https://github\.com/zonca/zonca\.dev/edit/main/posts/.*',  # "edit this post" template link
+    'https://chatgpt\.com/',
+    'https://help\.openai\.com/',
+    'https://cloud\.docker\.com/',       # redirects in a loop through the Docker Hub login
+    'https://console\.cloud\.google\.com/',  # same, Google Cloud console login
+
+    # Verdicts that depend on the client or on where it runs even with the
+    # 403/429 acceptance above: they answer 400 to automated clients, or fail
+    # TLS from GitHub's runners while working in a browser. Excluding them
+    # keeps the check identical locally and in CI instead of depending on
+    # which IP made the request.
+    'https://docx2latex\.com/',
+    'https?://(www\.)?journals\.elsevier\.com/',  # 400 to automated clients
+    # Services that render on demand and answer 503 intermittently.
+    'https?://nbviewer\.(ipython|jupyter)\.org/',
+]
+
+# Local build output and vendored code, in case lychee is pointed at the tree.
 exclude_path = [
-    "file://.*?\\.\\.\\./",
-    "https://github.com/healpy/healpy/blob/main/CHANGELOG.rst",
-    "https://github.com/healpy/healpy/issues",
-    "https://github.com/zonca/zonca.dev/edit/main/posts/.*",
-    "https://help.openai.com/en/articles/10193193-1-800-chatgpt-calling-and-messaging-chatgpt-with-your-phone",
-    "https://chatgpt.com/",
-    "https://github.com/organizations/new"
+    'node_modules',
+    'dist',
+    '.generated',
+    '.astro',
+    '.wrangler',
 ]

@@ -1,0 +1,81 @@
+name: Link check
+
+# External link checking only. URL integrity (canonical URLs, legacy aliases,
+# redirects) is covered by the deploy workflow; this one looks at the links
+# inside the posts. It runs on every pull request, on content changes to main,
+# and once a week, so link rot in old posts shows up without waiting for
+# someone to touch them.
+#
+# A broken link fails the job unless it is listed in tests/baseline/links.json,
+# which records the links that were already dead when the check was introduced.
+# Regenerate that file with `python3 scripts/check_links.py --update`.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 6 * * 1"
+  # No path filter here on purpose: this job is a required status check, and a
+  # filtered workflow that never runs would leave the PR waiting forever.
+  pull_request:
+  push:
+    branches:
+      - main
+    paths:
+      - "posts/**"
+      - "ai/**"
+      - "*.qmd"
+      - "lychee.toml"
+      - "scripts/check_links.py"
+      - "tests/baseline/links.json"
+      - ".github/workflows/links.yml"
+
+concurrency:
+  group: links-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  LYCHEE_VERSION: v0.24.2
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install lychee
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/lychee.tar.gz" \
+            "https://github.com/lycheeverse/lychee/releases/download/lychee-$LYCHEE_VERSION/lychee-x86_64-unknown-linux-gnu.tar.gz"
+          tar -xzf "$RUNNER_TEMP/lychee.tar.gz" -C "$RUNNER_TEMP"
+          mkdir -p "$HOME/.local/bin"
+          install -m755 "$RUNNER_TEMP/lychee-x86_64-unknown-linux-gnu/lychee" "$HOME/.local/bin/lychee"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/lychee" --version
+
+      - name: Run the Python tests
+        run: |
+          pip install --user pytest
+          python -m pytest tests/test_check_links.py -q
+
+      - name: Check external links
+        env:
+          # Used for the GitHub API instead of scraping github.com, which is rate limited.
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python scripts/check_links.py
+
+      - name: Upload the lychee report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lychee-report
+          path: lychee-report.json
+          if-no-files-found: ignore
+          retention-days: 7
