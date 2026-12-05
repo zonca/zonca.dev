@@ -131,6 +131,9 @@ python3 scripts/check_links.py --update   # rewrites tests/baseline/links.json
 ```
 
 That file should shrink over time. Do not add a new entry to hide a link you could fix.
+A URL that fails the first pass is checked once more after a few seconds, so a single
+network blip on a runner does not fail the build; only a link that fails twice is
+reported.
 
 If a link behaves differently on GitHub's runners than on your machine, prefer recording
 it under `exclude` in `lychee.toml` with a comment saying why (that is where the login

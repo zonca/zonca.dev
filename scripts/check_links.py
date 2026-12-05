@@ -29,12 +29,17 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from datetime import date
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASELINE = os.path.join(ROOT, "tests", "baseline", "links.json")
 DEFAULT_INPUTS = ["posts/*.md", "posts/*.qmd"]
 REPORT_NAME = "lychee-report.json"
+# A GitHub runner sees the occasional network blip (a connect failure or a
+# timeout on a site that answers in a second from elsewhere), so a URL that
+# fails is checked once more before it is reported as broken.
+CONFIRM_WAIT = 5
 
 
 def lychee_binary(explicit: str | None = None) -> str:
@@ -84,6 +89,33 @@ def run_lychee(binary: str, inputs: list[str], report: str) -> dict:
         sys.exit("lychee produced no JSON report")
     with open(report, encoding="utf-8") as fh:
         return json.load(fh)
+
+
+def confirm_failures(binary: str, failures: dict[str, dict], skip: set[str] = frozenset()) -> dict[str, dict]:
+    """Re-check the failing URLs once, keeping only the ones that fail again.
+
+    URLs already in the baseline are skipped: they are expected to fail, and
+    re-checking them on every run would only cost time.
+    """
+    pending = {url: record for url, record in failures.items() if url not in skip}
+    if not pending:
+        return failures
+    time.sleep(CONFIRM_WAIT)
+    urls = sorted(pending)
+    print(f"re-checking {len(urls)} failed URL(s) after {CONFIRM_WAIT}s")
+    handle, scratch = tempfile.mkstemp(prefix="lychee-recheck-", suffix=".txt")
+    with os.fdopen(handle, "w", encoding="utf-8") as fh:
+        fh.write("\n".join(urls) + "\n")
+    handle, report = tempfile.mkstemp(prefix="lychee-recheck-", suffix=".json")
+    os.close(handle)
+    try:
+        again = collect_failures(run_lychee(binary, [scratch], report))
+    finally:
+        os.unlink(scratch)
+        os.unlink(report)
+    for url in sorted(set(pending) - set(again)):
+        print(f"  flaky, passed on the second attempt: {url}")
+    return {url: record for url, record in failures.items() if url not in pending or url in again}
 
 
 def collect_failures(report: dict) -> dict[str, dict]:
@@ -161,13 +193,17 @@ def main(argv: list[str] | None = None) -> int:
                              "(e.g. the CI artifact, whose verdict is the authoritative one)")
     args = parser.parse_args(argv)
 
+    baseline = load_baseline()
     if args.from_report:
+        # Trust an existing report, for example the artifact of a CI run: its
+        # verdict is authoritative and there is no second pass.
         with open(args.from_report, encoding="utf-8") as fh:
             report = json.load(fh)
+        failures = collect_failures(report)
     else:
-        report = run_lychee(lychee_binary(args.lychee), args.input, args.report)
-    failures = collect_failures(report)
-    baseline = load_baseline()
+        binary = lychee_binary(args.lychee)
+        report = run_lychee(binary, args.input, args.report)
+        failures = confirm_failures(binary, collect_failures(report), skip=set(baseline))
 
     known = {url: rec for url, rec in failures.items() if url in baseline}
     new = {url: rec for url, rec in failures.items() if url not in baseline}

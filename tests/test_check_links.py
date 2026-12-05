@@ -65,5 +65,24 @@ def test_write_baseline_keeps_notes_and_round_trips(tmp_path):
     assert "status" not in baseline["https://example.com/slow"]
 
 
+def test_confirm_failures_drops_a_single_blip(monkeypatch):
+    """A URL that answers on the second attempt is not reported as broken."""
+    monkeypatch.setattr(check_links, "CONFIRM_WAIT", 0)
+    second_pass = {
+        "error_map": {
+            "recheck.txt": [
+                {"url": "https://example.com/gone", "status": {"code": 404}, "span": {"line": 1}}
+            ]
+        }
+    }
+    monkeypatch.setattr(check_links, "run_lychee", lambda binary, inputs, report: second_pass)
+
+    first_pass = {
+        "https://example.com/blip": {"status": None, "detail": "Timeout", "sources": ["posts/a.md:1"]},
+        "https://example.com/gone": {"status": 404, "detail": None, "sources": ["posts/a.md:2"]},
+    }
+    assert set(check_links.confirm_failures("lychee", first_pass)) == {"https://example.com/gone"}
+
+
 def test_missing_baseline_is_empty(tmp_path):
     assert check_links.load_baseline(str(tmp_path / "nope.json")) == {}
