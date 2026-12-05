@@ -141,8 +141,13 @@ jobs:
       - name: Upload PR build as a Worker version
         id: versions
         shell: bash
+        env:
+          # Never interpolate the PR title straight into the shell: it is
+          # attacker-controlled text.
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
         run: |
-          OUTPUT=$(npx -y wrangler@4.139.0 versions upload --message "PR #${{ github.event.pull_request.number }}: ${{ github.event.pull_request.title }}" 2>&1)
+          OUTPUT=$(npx -y wrangler@4.139.0 versions upload --message "PR #${PR_NUMBER}: ${PR_TITLE}" 2>&1)
           echo "$OUTPUT"
           PREVIEW_URL=$(echo "$OUTPUT" | grep -oE 'https://[^ ]+\.workers\.dev' | head -1)
           echo "preview_url=$PREVIEW_URL" >> "$GITHUB_OUTPUT"
@@ -150,10 +155,11 @@ jobs:
       - name: Comment preview URL and changed post links on the PR
         env:
           GH_TOKEN: ${{ github.token }}
+          PREVIEW_URL: ${{ steps.versions.outputs.preview_url }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          PREVIEW_URL="${{ steps.versions.outputs.preview_url }}"
           BODY="Preview: ${PREVIEW_URL}"
-          FILES=$(gh pr diff --name-only "${{ github.event.pull_request.number }}" 2>/dev/null | grep -E '^posts/[^/]+\.(md|qmd|ipynb)$' | grep -v '^posts/README' || true)
+          FILES=$(gh pr diff --name-only "$PR_NUMBER" 2>/dev/null | grep -E '^posts/[^/]+\.(md|qmd|ipynb)$' || true)
           if [ -n "$FILES" ]; then
             POSTS_LINKS=$(echo "$FILES" | while read -r f; do
               stem=$(basename "$f"); stem="${stem%.*}"
@@ -162,7 +168,7 @@ jobs:
             BODY="${BODY}
             $(printf '\nUpdated post(s):\n%s' "$POSTS_LINKS")"
           fi
-          gh pr comment "${{ github.event.pull_request.number }}" --body "$BODY" || true
+          gh pr comment "$PR_NUMBER" --body "$BODY" || true
 
   deploy:
     if: github.event_name == 'push'

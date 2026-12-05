@@ -107,27 +107,43 @@ def collect_posts() -> list[dict]:
 
 
 def collect_pages() -> list[dict]:
+    """Public pages that are not posts, with the URL each one publishes.
+
+    The pages are rendered by Astro routes under src/pages/, so there is no
+    front matter left to read: the URL table lives here, and so do the aliases
+    that used to be declared in the Quarto sources (the one entry below sends
+    the unpublished CMB talk post to the home page).
+    """
     pages = [
-        ("index.qmd", "/index.html"),
-        ("about.qmd", "/about.html"),
+        ("src/pages/index.astro", "/index.html"),
+        ("src/pages/about.astro", "/about.html"),
         ("AGENTS.md", "/AGENTS.html"),
         ("skill/SKILL.md", "/skill/SKILL.html"),
+        ("src/pages/ai/index/index.astro", "/ai/index.html"),
     ]
-    ai_files = sorted(glob.glob(os.path.join(ROOT, "ai", "*.qmd")))
-    for af in ai_files:
-        pages.append((f"ai/{os.path.basename(af)}", f"/ai/{os.path.splitext(os.path.basename(af))[0]}.html"))
+    for astro in sorted(glob.glob(os.path.join(ROOT, "src", "pages", "ai", "*.astro"))):
+        stem = os.path.splitext(os.path.basename(astro))[0]
+        pages.append((f"src/pages/ai/{stem}.astro", f"/ai/{stem}.html"))
+
+    aliases_by_url = {
+        "/index.html": ["/posts/2026-11-08-cmb-talk-house-of-italy"],
+    }
+
     rows = []
     for source, canonical in pages:
-        fm = read_yaml(open(os.path.join(ROOT, source), encoding="utf-8", errors="replace").read())
+        text = open(os.path.join(ROOT, source), encoding="utf-8", errors="replace").read()
+        # A literal `title="..."` on the Astro page's <Base> is the page title;
+        # every page falls back to its URL when the title is dynamic.
+        m = re.search(r'<Base[^>]*\btitle="([^"]+)"', text) or re.search(r'^title:\s*"?([^"\n]+)"?', text, re.M)
         rows.append(
             {
                 "source": source,
                 "source_type": os.path.splitext(source)[1].lstrip("."),
                 "canonical": canonical,
-                "title": fm.get("title") or canonical,
+                "title": (m.group(1) if m else canonical),
                 "date": "",
                 "categories": [],
-                "aliases": list(fm.get("aliases") or []),
+                "aliases": aliases_by_url.get(canonical, []),
                 "draft": False,
             }
         )

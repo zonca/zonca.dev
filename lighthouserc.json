@@ -1,0 +1,29 @@
+{
+  "ci": {
+    "collect": {
+      "staticDistDir": "./dist",
+      "numberOfRuns": 1,
+      "settings": {
+        "onlyCategories": ["accessibility"],
+        "chromeFlags": "--headless=new --no-sandbox --disable-dev-shm-usage"
+      },
+      "url": [
+        "/index.html",
+        "/posts/2026-08-20-kubernetes-jetstream2-magnum.html",
+        "/about.html",
+        "/ai/index.html",
+        "/categories/healpy.html",
+        "/AGENTS.html"
+      ]
+    },
+    "assert": {
+      "assertions": {
+        "categories:accessibility": ["error", { "minScore": 1 }]
+      }
+    },
+    "upload": {
+      "target": "filesystem",
+      "outputDir": ".lighthouseci"
+    }
+  }
+}

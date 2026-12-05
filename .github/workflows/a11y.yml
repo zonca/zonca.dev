@@ -1,0 +1,57 @@
+name: Accessibility
+
+# Lighthouse accessibility audit of a fixed set of representative pages, run
+# against the static build in dist/ (no Worker, no preview URL). The URLs and
+# the assertions live in lighthouserc.json. Layout, navigation and footer
+# changes are what this catches; link integrity has its own workflow.
+
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: a11y-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  a11y:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python dependencies
+        run: pip install --user pyyaml nbformat
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Build the static site
+        run: npm run build
+
+      - name: Run the accessibility audit
+        run: npx lhci autorun
+
+      - name: Upload the Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-reports
+          path: .lighthouseci
+          retention-days: 7
+          if-no-files-found: ignore
