@@ -37,7 +37,7 @@ Before committing any blog post, **always** run these checks:
   required check always reports, and a PR that adds a dead link cannot be merged. Links
   that were already dead are in `tests/baseline/links.json`, so they never block anything.
 - Accessibility is a second **separate** workflow, `.github/workflows/a11y.yml` (see
-  "Accessibility" in `README.md`), driven by `lighthouserc.json`. It audits six
+  "Accessibility" in `README.md`), driven by `lighthouserc.json`. It audits nine
   representative pages against the static build and fails below a score of 1.
 - For significant, experimental or multi-step work: push a topic branch and open a PR
   (PRs get a version preview + URL comment, and never touch production).

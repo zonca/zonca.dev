@@ -4,7 +4,9 @@
       "staticDistDir": "./dist",
       "numberOfRuns": 1,
       "settings": {
-        "onlyCategories": ["accessibility"],
+        "onlyCategories": [
+          "accessibility"
+        ],
         "chromeFlags": "--headless=new --no-sandbox --disable-dev-shm-usage"
       },
       "url": [
@@ -13,12 +15,20 @@
         "/about.html",
         "/ai/index.html",
         "/categories/healpy.html",
-        "/AGENTS.html"
+        "/AGENTS.html",
+        "/search.html",
+        "/posts/2021-03-28-sgci-tech-blog.html",
+        "/posts/2013-09-02-run-hadoop-python-jobs-on-amazon-with-mrjob.html"
       ]
     },
     "assert": {
       "assertions": {
-        "categories:accessibility": ["error", { "minScore": 1 }]
+        "categories:accessibility": [
+          "error",
+          {
+            "minScore": 1
+          }
+        ]
       }
     },
     "upload": {

@@ -84,6 +84,7 @@ const structuredData = {
     <link rel="alternate" type="application/rss+xml" title="Andrea Zonca" href="/rss.xml" />
   </head>
   <body id="top">
+    <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
       <nav class="site-nav" aria-label="Main">
         <a class="brand" href="/">Andrea Zonca</a>
@@ -103,7 +104,7 @@ const structuredData = {
         </div>
       </nav>
     </header>
-    <main>
+    <main id="main" tabindex="-1">
       <slot />
     </main>
     <footer class="site-footer">

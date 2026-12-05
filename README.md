@@ -144,9 +144,10 @@ python3 scripts/check_links.py --update --from-report lychee-report.json
 
 ## Accessibility
 
-Six representative pages (home, a post, about, the AI landing page, a category page and
-AGENTS) are audited with Lighthouse by `.github/workflows/a11y.yml`, on every pull request
-and on every push to `main`. `lighthouserc.json` serves `dist` statically, runs only the
+Nine representative pages, listed in `lighthouserc.json` (home, a long post, about, the AI
+landing page, a category page, AGENTS, search, and two posts with figures), are audited with
+Lighthouse by `.github/workflows/a11y.yml`, on every pull request and on every push to
+`main`. `lighthouserc.json` serves `dist` statically, runs only the
 accessibility category and fails below a score of 1. The same check locally:
 
 ```bash
