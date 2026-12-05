@@ -138,7 +138,7 @@ def main() -> int:
     ).stdout.splitlines()
     for rel in tracked:
         base = os.path.basename(rel)
-        if base.endswith((".md", ".qmd", ".ipynb")) or base == "README.md" or base == "_metadata.yml":
+        if base.endswith((".md", ".qmd", ".ipynb")):
             continue
         src = os.path.join(ROOT, rel)
         dst = os.path.join(PUBLIC, rel)

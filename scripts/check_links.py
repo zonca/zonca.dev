@@ -33,7 +33,7 @@ from datetime import date
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASELINE = os.path.join(ROOT, "tests", "baseline", "links.json")
-DEFAULT_INPUTS = ["posts/*.md", "*.qmd", "ai/*.qmd"]
+DEFAULT_INPUTS = ["posts/*.md", "posts/*.qmd"]
 REPORT_NAME = "lychee-report.json"
 
 

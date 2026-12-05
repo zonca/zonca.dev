@@ -287,7 +287,7 @@ All files are available on github:
  <br/>
  <div class="separator" style="clear: both; text-align: left;">
   <a href="processing-planck-sources-with-hadoop_s1600_download.png" imageanchor="1" style="margin-left: 1em; margin-right: 1em;">
-   <img border="0" src="processing-planck-sources-with-hadoop_s1600_download.png"/>
+   <img alt="Scatter plot comparing the Planck catalogue fluxes with the temperatures computed with Hadoop, showing agreement within the expected noise" border="0" src="processing-planck-sources-with-hadoop_s1600_download.png"/>
   </a>
  </div>
  <h2>

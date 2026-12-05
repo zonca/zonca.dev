@@ -1,20 +1,9 @@
-/.quarto/
 *.swp
-_site
 .generated/
 dist/
 node_modules/
 .astro/
 public/
-
-**/*.quarto_ipynb
-expanse_nextflow/
-posts/*.html
-site_libs/
-
-# Local Netlify folder
-.netlify
-.gemini/
 
 .venv
 __pycache__/
@@ -23,3 +12,6 @@ __pycache__/
 
 # Output of scripts/check_links.py
 lychee-report.json
+
+# Output of the Lighthouse accessibility run
+.lighthouseci/

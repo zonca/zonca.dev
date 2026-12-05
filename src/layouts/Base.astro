@@ -84,6 +84,7 @@ const structuredData = {
     <link rel="alternate" type="application/rss+xml" title="Andrea Zonca" href="/rss.xml" />
   </head>
   <body id="top">
+    <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
       <nav class="site-nav" aria-label="Main">
         <a class="brand" href="/">Andrea Zonca</a>
@@ -103,12 +104,12 @@ const structuredData = {
         </div>
       </nav>
     </header>
-    <main>
+    <main id="main" tabindex="-1">
       <slot />
     </main>
     <footer class="site-footer">
       <div class="footer-inner">
-        <span>
+        <span class="footer-license">
           © Andrea Zonca · San Diego Supercomputer Center, UC San Diego · Content
           <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="license noopener">
             CC BY 4.0

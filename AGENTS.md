@@ -1,6 +1,6 @@
 # Agent notes
 
-Guidelines for AI coding agents (opencode, Claude Code, Gemini CLI, Jules, Copilot,
+Guidelines for AI coding agents (opencode, Claude Code, Gemini CLI, Copilot,
 etc.) working in this repository. The old separate GEMINI.md guidance has been merged
 here; there is no GEMINI.md anymore.
 
@@ -15,6 +15,9 @@ Before committing any blog post, **always** run these checks:
    link, do not add it to the baseline.
 3. **Verify code blocks**: Ensure all fenced code blocks have a language tag and that commands are syntactically valid.
 4. **Check for secrets and email addresses**: Scan the post for API keys, tokens, passwords and email addresses (never publish an email address). Never commit secrets to version control.
+5. **Accessibility**: `npm run build && npx lhci autorun` runs the Lighthouse audit over
+   the representative pages. CI runs the same check on every PR, so a new page type,
+   a navigation change or a footer change has to pass it.
 
 ## Commit and push workflow
 
@@ -33,6 +36,9 @@ Before committing any blog post, **always** run these checks:
   `Tests` ruleset (with `build` and `preview`). It runs on **every** pull request, so the
   required check always reports, and a PR that adds a dead link cannot be merged. Links
   that were already dead are in `tests/baseline/links.json`, so they never block anything.
+- Accessibility is a second **separate** workflow, `.github/workflows/a11y.yml` (see
+  "Accessibility" in `README.md`), driven by `lighthouserc.json`. It audits nine
+  representative pages against the static build and fails below a score of 1.
 - For significant, experimental or multi-step work: push a topic branch and open a PR
   (PRs get a version preview + URL comment, and never touch production).
 
@@ -180,7 +186,6 @@ layout: post
 - **date**: Must match the date in the filename.
 - **categories**: Use **existing categories only** — do not invent new ones. Common categories: `python`, `kubernetes`, `jupyterhub`, `jetstream`, `linux`, `hpc`, `github`, `git`, `openscience`, `dask`, `singularity`, `nersc`, `sdsc`, `ai`, `llm`, `automation`, `tools`, `documentation`, `events`, `education`, `nbgrader`, `healpy`, `pysm`, `cosmology`, `cloudcomputing`, `openstack`, `jetstream2`, `italian`.
 - **description** (optional): One-sentence summary used for SEO, social previews and the post-list summary.
-- **author** (optional): Defaults to "Andrea Zonca" via `posts/_metadata.yml`.
 - **layout**: Set to `post` for blog posts.
 - **slug** (optional): Only used by the legacy site; new sites derive URLs from the filename. Use `aliases` instead for old URLs.
 - **aliases** (optional): Old URLs that should redirect to this post (used to generate `_redirects`).
@@ -289,5 +294,3 @@ buffer_query "mutation { createPost(input: { text: \"POST TEXT\", channelId: \"C
 2. Draft 1 announcement post adapted for each platform (Twitter: short + hashtags, LinkedIn: professional with bullet points, Mastodon/Bluesky: similar to Twitter)
 3. Show drafts to user for approval
 4. Once approved, queue to all 3 channels using Buffer API
-
-Note: If running with Jules, you do not need to do the Buffer social media posting step.
