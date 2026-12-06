@@ -39,9 +39,9 @@ the window is a memory knob anyway. And **only one model is resident at a time**
 accounting says the 36 GB tag and the 18 GB 27B tag do not fit together, so a request for one
 evicts the other. That works, but loading the big model costs 6 s from a warm page cache and
 about 2.5-3.5 min cold, so two clients that insist on different tags spend their time swapping
-models instead of serving requests. I watched that happen while a Multica agent task was still
-defaulting to the 27B during the first benchmark pass: every qwen4 request paid a full reload.
-Everything on this server now defaults to the same tag.
+models instead of serving requests. I watched that happen while a background agent task was
+still defaulting to the 27B during the first benchmark pass: every qwen4 request paid a full
+reload. Everything on this server now defaults to the same tag.
 
 Ollama 0.40.21 is required (the registry refuses the pull on anything older, and the model was
 added in that release). The upgrade was the usual
@@ -51,9 +51,9 @@ runner name survived the version bump, so the plist pin did not need editing.
 ## The two rates
 
 Same method as the previous posts: `bench_ollama.py` in
-[lora-merge-tools](https://github.com/zonca/lora-merge-tools), run from nebula over the tailnet,
-three decode runs of 256 tokens, prefill measured at 2k and 8k prompt tokens, model unloaded
-before its first request so the load time is real.
+[lora-merge-tools](https://github.com/zonca/lora-merge-tools), run over the network from my
+work server, three decode runs of 256 tokens, prefill measured at 2k and 8k prompt tokens,
+model unloaded before its first request so the load time is real.
 
 | model | cold load | decode | prefill 2k | prefill 8k |
 |---|---|---|---|---|
@@ -64,7 +64,7 @@ before its first request so the load time is real.
 The load column is from a warm page cache; the first cold load of the 36 GB, straight after the
 download, took 156 s. Decode is the median of three runs; every run's wall time matched its
 generation time to within half a second, so the machine served one thing at a time. (The first
-benchmark pass, run while a Multica agent task was still defaulting to the 27B, is the
+benchmark pass, run while a background agent task was still defaulting to the 27B, is the
 cautionary tale: each qwen4 request paid a full reload while the two models evicted each other,
 and one 27B decode run sharing the runner with the other client dropped to 1.3 tok/s. The
 numbers above are the clean re-run, with the queue empty.)
@@ -101,13 +101,13 @@ compaction behaves as before.
 
 ## What changed for pi
 
-The tag is now the default everywhere pi runs on nebula: my interactive sessions and the
-Multica agent that processes Trello cards share one `~/.pi/agent/` configuration, so one
-change covers both. The model entry in `models.json` declares the 32k window and the thinking
-map, `settings.json` points `defaultModel` at the new tag with the same compaction override as
-the old ones, and the two 27B tags stay enabled for side-by-side comparison. Verified end to
-end: a fresh `pi --print` session on nebula answers on the new tag, and the server log of
-loaded models shows `qwen4:35b-a3b-nvfp4` being pulled in to serve it.
+The tag is now the default everywhere pi runs on my work server: my interactive sessions and
+the background agent that processes my Trello cards share one `~/.pi/agent/` configuration, so
+one change covers both. The model entry in `models.json` declares the 32k window and the
+thinking map, `settings.json` points `defaultModel` at the new tag with the same compaction
+override as the old ones, and the two 27B tags stay enabled for side-by-side comparison.
+Verified end to end: a fresh `pi --print` session answers on the new tag, and the server's
+loaded-model list shows `qwen4:35b-a3b-nvfp4` being pulled in to serve it.
 
 ## What is still missing: the pi adapter
 
@@ -122,7 +122,7 @@ adapter cuts turns, not tokens per second.
 ## Reproduce
 
 ```bash
-python3 bench_ollama.py --url http://zoncamini:11434 \
+python3 bench_ollama.py --url http://127.0.0.1:11434 \
     --models qwen4:35b-a3b-nvfp4 qwen3.8:27b-nvfp4 qwen3.8-pi:27b-nvfp4 \
     --runs 3 --decode-tokens 256 --prefill-lengths 2000 8000
 ```
