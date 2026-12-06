@@ -5601,6 +5601,20 @@
     "draft": false
   },
   {
+    "source": "posts/2026-12-05-qwen4-35b-a3b-macmini.md",
+    "source_type": "md",
+    "canonical": "/posts/2026-12-05-qwen4-35b-a3b-macmini.html",
+    "title": "Qwen4 35B A3B on the 48 GB Mac mini: first benchmarks",
+    "date": "2026-12-05",
+    "categories": [
+      "ai",
+      "llm",
+      "macmini"
+    ],
+    "aliases": [],
+    "draft": false
+  },
+  {
     "source": "posts/italian-classes-chess-san-diego-2025.md",
     "source_type": "md",
     "canonical": "/posts/italian-classes-chess-san-diego-2025.html",
