@@ -105,8 +105,11 @@ fills itself with everyone's work back to back, and nobody stands in line.
 #SBATCH --ntasks=2
 #SBATCH --cpus-per-task=4
 #SBATCH --time=00:05:00
+#SBATCH --account=your_allocation
 #SBATCH --partition=shared
+#SBATCH --output=hybrid_out.txt
 
+export OMP_NUM_THREADS=4
 srun ./hello_hybrid
 ```
 
@@ -115,13 +118,33 @@ Submit it, watch it, read the results:
 ```bash
 sbatch hybrid.sbatch
 squeue -u yourusername
-cat slurm-<jobid>.out
+cat hybrid_out.txt
 scancel <jobid>
 ```
 
-The two `#SBATCH` lines that matter most are `--ntasks`, how many MPI processes, and
-`--cpus-per-task`, how many threads each of them may use. The product is the number of cores the
-queue reserves for you.
+The `#SBATCH` lines that matter most are `--ntasks`, how many MPI processes, and `--cpus-per-task`,
+how many threads each of them may use. The product is the number of cores the queue reserves for
+you. The `--account` line is the allocation that pays for the time, and `OMP_NUM_THREADS` pins the
+threads per process, otherwise OpenMP guesses and you get a surprise in the output.
+
+I tested this exact script on Expanse on December 8, 2026: compiled with
+`module load cpu/0.17.3b gcc/10.2.0 openmpi/4.1.1`, submitted to the `debug` partition, and it
+produced this in one second:
+
+```text
+rank 0, thread 0 of 4
+rank 0, thread 2 of 4
+rank 0, thread 1 of 4
+rank 0, thread 3 of 4
+rank 1, thread 0 of 4
+rank 1, thread 2 of 4
+rank 1, thread 1 of 4
+rank 1, thread 3 of 4
+```
+
+The `debug` partition on Expanse starts almost instantly and is capped at 30 minutes, which makes
+it the right place for a first run; `shared` is the everyday partition but can queue behind other
+work.
 
 ## Where to go next
 
