@@ -184,8 +184,9 @@ work.
   this, including a full learning path for getting started on Expanse.
 - [ACCESS](https://access-ci.org/) is the national program that allocates time on machines like
   Expanse, and teachers can request classroom allocations for their students.
-- SDSC runs a [Research Experience for High School Students](https://www.sdsc.edu/education_and_training/rehs.html)
-  summer program, which is the most direct way to end up working on these machines as a student.
+- SDSC runs a [Research Experience for High School
+  Students](https://www.sdsc.edu/education_and_training/rehs.html) summer program, the most
+  direct way to end up working on these machines as a student.
 
 You do not have to be a programmer to use a supercomputer. The question comes from your field,
 and the machine is the tool.
