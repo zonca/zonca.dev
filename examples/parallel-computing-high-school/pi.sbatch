@@ -10,10 +10,11 @@
 
 set -e
 module purge
-module load cpu slurm gcc mvapich2
+module load cpu slurm gcc/10.2.0 mvapich2/2.3.7
 export OMP_DYNAMIC=FALSE
 export OMP_PLACES=cores
 export OMP_PROC_BIND=close
+export MV2_USE_THREAD_WARNING=0
 
 gcc -O3 -fopenmp pi.c -o pi_omp
 mpicc -O3 -fopenmp -DUSE_MPI pi.c -o pi_mpi

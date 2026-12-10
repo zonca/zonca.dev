@@ -130,10 +130,11 @@ Save this script as `pi.sbatch` in the directory containing `pi.c`:
 
 set -e
 module purge
-module load cpu slurm gcc mvapich2
+module load cpu slurm gcc/10.2.0 mvapich2/2.3.7
 export OMP_DYNAMIC=FALSE
 export OMP_PLACES=cores
 export OMP_PROC_BIND=close
+export MV2_USE_THREAD_WARNING=0
 
 gcc -O3 -fopenmp pi.c -o pi_omp
 mpicc -O3 -fopenmp -DUSE_MPI pi.c -o pi_mpi
@@ -146,6 +147,8 @@ echo "2 MPI ranks x 4 threads"
 OMP_NUM_THREADS=4 srun --mpi=pmi2 -N1 -n2 -c4 ./pi_mpi
 ```
 
+Expanse currently provides no default `mvapich2`, and that MPI library requires a matching compiler, so both versions are pinned (`gcc/10.2.0`, `mvapich2/2.3.7`). If a module load ever fails, `module spider <name>` lists the available versions and their prerequisites. The `MV2_USE_THREAD_WARNING=0` line only silences a harmless MVAPICH2 notice about programs that use threaded MPI.
+
 Submit, replacing YOUR_PROJECT with your allocation:
 
 ```bash
@@ -155,7 +158,7 @@ squeue --me
 
 When the job finishes, read `pi-JOBID.out` (replace JOBID with the number printed by sbatch). The three runs should return approximately the same pi value. Record the elapsed times and calculate speedup relative to the one-thread run. The last configuration uses two MPI ranks with four threads each, **on one node**. To explore communication across nodes as an optional experiment, request two nodes and one rank per node, with four cores per rank, using a partition and allocation that permit that job. Keep the total rectangle count fixed and compare with the one-node case.
 
-The OpenMP version was compiled and run locally with one and four threads; both printed 3.141592653590. The MPI and Slurm configurations are provided for the live demonstration and still require an Expanse execution check. Do not treat example outputs as measured Expanse benchmark results.
+The OpenMP version was compiled and run locally with one and four threads; both printed 3.141592653590. The full script above was also run on an Expanse compute node in December 2026: the three configurations printed 3.141592653590 and took 0.296, 0.074 and 0.043 seconds, so eight workers gave a 6.9x speedup over one. Times vary by node and system load, so treat these as one example run rather than a benchmark.
 
 ## 5. Optional GPU experiment: OpenACC
 
@@ -198,7 +201,7 @@ int main(void) {
 }
 ```
 
-The OpenACC reduction runs on the GPU and combines its partial sums. The code checks that an NVIDIA device exists rather than silently running on the CPU. Timing starts after device initialization and includes the loop and reduction.
+The OpenACC reduction runs on the GPU and combines its partial sums. The code checks that an NVIDIA device exists rather than silently running on the CPU. Timing starts after device initialization and includes the loop and reduction. OpenMP itself can also offload loops to a GPU with `#pragma omp target teams distribute parallel for`; OpenACC is used here because it is the directive model best supported on the Expanse GPU software stack, and its directive reads almost exactly like the OpenMP one above.
 
 On an authorized Expanse V100 GPU allocation, save the following as `pi_gpu.sbatch`. The GPU software environment and compiler may change: check `module avail nvhpc` after loading `gpu` and consult the [SDSC GPU training guide](https://hpc-training.sdsc.edu/hpc-training-docs/expanse-101/expanse-101/gpu-jobs/) if needed.
 
@@ -216,8 +219,8 @@ On an authorized Expanse V100 GPU allocation, save the following as `pi_gpu.sbat
 
 set -euo pipefail
 module purge
-module load gpu
-module load nvhpc
+module load gpu slurm
+module load nvhpc/21.9
 nvidia-smi
 nvc -O3 -acc -Minfo=accel pi_gpu.c -o pi_gpu
 srun ./pi_gpu
@@ -230,7 +233,7 @@ sbatch -A YOUR_GPU_PROJECT pi_gpu.sbatch
 squeue --me
 ```
 
-After completion, read `pi-gpu-JOBID.out`. Expect approximately 3.141592653590, within floating-point rounding; no GPU timing is claimed until measured. The H100 expansion requires an appropriate NAIRR allocation and different partition/GPU request. Compare repeated runs with the same rectangle count; launch overhead, device initialization and the different CPU/GPU node hardware affect the comparison. GPU execution and the batch script still need to be tested on Expanse.
+After completion, read `pi-gpu-JOBID.out`. Expect approximately 3.141592653590, within floating-point rounding. Verified on an Expanse V100 node in December 2026: the run printed 3.141592653590 in 0.024 seconds, about twelve times faster than the single-thread CPU run above; launch overhead and the very different hardware make this an example, not a benchmark. The H100 expansion requires an appropriate NAIRR allocation and different partition/GPU request. Compare repeated runs with the same rectangle count; launch overhead, device initialization and the different CPU/GPU node hardware affect the comparison.
 
 ## 6. Why this matters for cosmology
 

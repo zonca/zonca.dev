@@ -11,8 +11,8 @@
 
 set -euo pipefail
 module purge
-module load gpu
-module load nvhpc
+module load gpu slurm
+module load nvhpc/21.9
 nvidia-smi
 nvc -O3 -acc -Minfo=accel pi_gpu.c -o pi_gpu
 srun ./pi_gpu
