@@ -55,7 +55,7 @@ The batch script, `pi.sbatch`:
 <script src="https://gist.github.com/zonca/c5d6593377ed590575057eb077bc54bb.js?file=pi.sbatch">
 </script>
 
-From the example directory:
+From the directory containing the four files:
 
 ```bash
 sbatch -A YOUR_PROJECT pi.sbatch
@@ -87,3 +87,5 @@ Verified on Expanse in December 2026: all four configurations, one thread, four 
 ## 7. Why this matters for science
 
 Monte Carlo methods sample many possible outcomes to answer questions in physics, uncertainty analysis and other sciences. The same decomposition-and-reduction principle appears in scientific simulations, including parallel simulations of the microwave sky. The toy calculation makes the idea visible: each worker handles a subset of the points and returns one count.
+
+All four example files, `pi.py`, `pi.c`, `pi.sbatch` and `pi_gpu.sbatch`, are together in one [gist](https://gist.github.com/zonca/c5d6593377ed590575057eb077bc54bb).
