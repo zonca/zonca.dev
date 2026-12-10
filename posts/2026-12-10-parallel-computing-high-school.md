@@ -157,7 +157,82 @@ When the job finishes, read `pi-JOBID.out` (replace JOBID with the number printe
 
 The OpenMP version was compiled and run locally with one and four threads; both printed 3.141592653590. The MPI and Slurm configurations are provided for the live demonstration and still require an Expanse execution check. Do not treat example outputs as measured Expanse benchmark results.
 
-## 5. Why this matters for cosmology
+## 5. Optional GPU experiment: OpenACC
+
+A CPU has relatively few versatile cores; a graphics processing unit (GPU) has many arithmetic units optimized for large groups of similar operations. GPUs were developed for graphics, and today also accelerate simulations, image processing and AI.
+
+Expanse has 52 original GPU nodes with four NVIDIA V100 GPUs each (208 GPUs, 32 GB memory per GPU). Its AI expansion adds 34 servers with four H100 GPUs each (136 GPUs); those resources have separate NAIRR allocation requirements. See the [Expanse system specifications](https://www.sdsc.edu/systems/expanse/index.html) and [Expanse User Guide](https://www.sdsc.edu/systems/expanse/user_guide.html).
+
+Our rectangles are independent, so the same loop can execute on a GPU. OpenACC uses compiler directives, similar in appearance to OpenMP. Save as `pi_gpu.c`:
+
+```c
+#define _POSIX_C_SOURCE 200809L
+#include <stdio.h>
+#include <time.h>
+#include <openacc.h>
+
+static double now(void) {
+    struct timespec t;
+    clock_gettime(CLOCK_MONOTONIC, &t);
+    return t.tv_sec + 1e-9 * t.tv_nsec;
+}
+
+int main(void) {
+    const long long n = 100000000;
+    if (acc_get_num_devices(acc_device_nvidia) < 1) {
+        fprintf(stderr, "No NVIDIA GPU available. Request a GPU node.\n");
+        return 1;
+    }
+    acc_init(acc_device_nvidia);
+    double total = 0.0;
+    double start = now();
+
+    #pragma acc parallel loop reduction(+:total)
+    for (long long i = 0; i < n; ++i) {
+        double x = (i + 0.5) / n;
+        total += 4.0 / (1.0 + x*x);
+    }
+
+    printf("pi = %.12f, seconds = %.6f\n", total/n, now()-start);
+    return 0;
+}
+```
+
+The OpenACC reduction runs on the GPU and combines its partial sums. The code checks that an NVIDIA device exists rather than silently running on the CPU. Timing starts after device initialization and includes the loop and reduction.
+
+On an authorized Expanse V100 GPU allocation, save the following as `pi_gpu.sbatch`. The GPU software environment and compiler may change: check `module avail nvhpc` after loading `gpu` and consult the [SDSC GPU training guide](https://hpc-training.sdsc.edu/hpc-training-docs/expanse-101/expanse-101/gpu-jobs/) if needed.
+
+```bash
+#!/bin/bash
+#SBATCH --job-name=pi-gpu
+#SBATCH --partition=gpu-debug
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=10
+#SBATCH --mem=8G
+#SBATCH --gpus=1
+#SBATCH --time=00:05:00
+#SBATCH --output=pi-gpu-%j.out
+
+set -euo pipefail
+module purge
+module load gpu
+module load nvhpc
+nvidia-smi
+nvc -O3 -acc -Minfo=accel pi_gpu.c -o pi_gpu
+srun ./pi_gpu
+```
+
+Submit from the directory containing both files:
+
+```bash
+sbatch -A YOUR_GPU_PROJECT pi_gpu.sbatch
+squeue --me
+```
+
+After completion, read `pi-gpu-JOBID.out`. Expect approximately 3.141592653590, within floating-point rounding; no GPU timing is claimed until measured. The H100 expansion requires an appropriate NAIRR allocation and different partition/GPU request. Compare repeated runs with the same rectangle count; launch overhead, device initialization and the different CPU/GPU node hardware affect the comparison. GPU execution and the batch script still need to be tested on Expanse.
+
+## 6. Why this matters for cosmology
 
 The cosmic microwave background is ancient light from the early universe. Projects such as the Simons Observatory turn measurements into large sky maps. My work on the Python Sky Model (PySM) involves simulating microwave emission at many sky pixels and frequencies. Independent pixel calculations and simulation realizations can be distributed across workers; other operations require coordination and communication.
 
