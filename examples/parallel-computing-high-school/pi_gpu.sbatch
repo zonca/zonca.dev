@@ -1,0 +1,18 @@
+#!/bin/bash
+#SBATCH --job-name=pi-gpu
+#SBATCH --partition=gpu-debug
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=10
+#SBATCH --mem=8G
+#SBATCH --gpus=1
+#SBATCH --time=00:05:00
+#SBATCH --output=pi-gpu-%j.out
+
+set -euo pipefail
+module purge
+module load gpu
+module load nvhpc
+nvidia-smi
+nvc -O3 -acc -Minfo=accel pi_gpu.c -o pi_gpu
+srun ./pi_gpu
