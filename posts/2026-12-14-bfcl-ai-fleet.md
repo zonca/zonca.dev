@@ -74,7 +74,7 @@ GLM-4.6 was the best open-weights entry on that snapshot, ahead of every GPT —
 
 ## Results
 
-*Overnight status: runs started 21:00 PT and this section fills in family by family as they complete. The Mac mini thinking-on run landed its single-turn families first; the NRP lanes and the remaining families are still grinding. The like-for-like "core overall" (without web search) appears once a model has all four families.*
+*Overnight status (00:45 PT): qwen3-small has finished all its single-turn families and is deep into multi-turn; deepseek-v4-flash has non-live done with live running; glm-5 is mid non-live (its 2-request fair-use cap makes it a ~2-day run); the Mac mini thinking-on run is 61% through multi-turn. Zero errors across all runs. This section updates as families complete.*
 
 ### Single-turn core
 
@@ -83,6 +83,7 @@ GLM-4.6 was the best open-weights entry on that snapshot, ahead of every GPT —
 | Run | Non-live | Live | Irrelevance |
 |---|---|---|---|
 | Mac mini `qwen4-35b-a3b-nvfp4`, thinking on | 85.17% | 77.35% | 74.13% |
+| `qwen3-small` (NRP gateway) | 86.40% | 79.79% | 77.65% |
 
 *Rows for the five NRP gateway models land as their runs complete overnight.*
 
