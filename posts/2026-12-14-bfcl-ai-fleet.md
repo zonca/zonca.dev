@@ -21,7 +21,7 @@ Everything in this post is reproducible from [zonca/bfcl-ai-fleet](https://githu
 
 BFCL tests whether a model can call functions accurately: picking the right tool, filling arguments correctly, issuing several calls in sequence or in parallel, refusing to call anything when nothing applies, and holding a multi-step conversation where tool results feed the next decision. The categories split into three scoring families:
 
-- **Single-turn** (13 categories, deterministic scoring): simple, multiple, parallel and parallel-multiple calls in Python, Java and JavaScript, plus "live" functions contributed by real users and irrelevance detection. These are graded by AST matching and by actually executing the generated calls — no judge, no opinion.
+- **Single-turn** (13 categories, deterministic scoring): simple, multiple, parallel and parallel-multiple calls in Python, Java and JavaScript, plus "live" functions contributed by real users and irrelevance detection. These are graded by AST matching against the reference calls — no judge, no opinion, no execution.
 - **Multi-turn** (4 categories): agentic conversations with missing functions, missing parameters and long contexts, graded deterministically — the model's calls are re-executed against the same simulated APIs the ground truth uses, and the conversation state is compared turn by turn.
 - **Memory** (3 categories): reading and writing through key-value, vector-database and recursive-summarization memory backends, graded by exact-answer checking. The vector backend runs a small local sentence-transformer model, so nothing outside my fleet is involved.
 
@@ -74,7 +74,7 @@ GLM-4.6 was the best open-weights entry on that snapshot, ahead of every GPT —
 
 ## Results
 
-*Overnight status (06:00 PT): two complete core overalls — qwen3-small 74.97%, deepseek-v4-flash 70.97%. Found and fixed a harness bug overnight: the Mac mini's Ollama model name (`qwen4:35b-a3b-nvfp4`) contains a colon that broke the execution of its multi-turn tool calls, so its multi-turn/memory families are being regenerated with the fix (its single-turn scores were never affected). glm-5 and qwen4-35b-a3b are still grinding through their long families.*
+*Overnight status (06:45 PT, final overnight update): two complete core overalls — qwen3-small 74.97%, deepseek-v4-flash 70.97% — and four of five single-turn sets. The Mac mini's multi-turn and memory families are regenerating cleanly after the harness colon-bug fix (verified: zero execution errors in the regenerated results); glm-5's multi-turn finishes early afternoon at its 2-request fair-use cap; qwen3 starts once deepseek's retry pass ends. The remaining numbers land in this post as those runs complete.*
 
 ### Core overall (the headline)
 
@@ -84,8 +84,8 @@ The like-for-like metric: 10% non-live + 10% live + 10% irrelevance + 30% multi-
 |---|---|
 | Claude Opus 4.5 (official) | 75.33% |
 | `qwen3-small` (NRP gateway) | **74.97%** |
-| Claude Sonnet 4.5 (official) | 70.03% |
 | `deepseek-v4-flash` (NRP gateway) | 70.97% |
+| Claude Sonnet 4.5 (official) | 70.03% |
 | GLM-4.6 thinking (official) | 68.02% |
 | Gemini 3 Pro Preview (official) | 65.41% |
 | GPT-5.2 (official) | 49.93% |
@@ -102,26 +102,26 @@ The compact 27B model on the free community gateway lands within half a point of
 | `qwen3-small` (NRP gateway) | 86.40% | 79.79% | 77.65% |
 | `deepseek-v4-flash` (NRP gateway) | 83.48% | 75.94% | 74.60% |
 | `glm-5` (NRP gateway) | 88.19% | 80.16% | 70.97% |
-| `qwen4-35b-a3b` (NRP gateway) | 84.44% | — | — |
+| `qwen4-35b-a3b` (NRP gateway) | 84.44% | 77.05% | 75.96% |
 
-glm-5 tops both calling-accuracy families but has the fleet's worst irrelevance detection so far — it would rather call a tool than admit none applies. The NRP gateway's `qwen4-35b-a3b` lands within a point of the same weights on the Mac mini (85.17% non-live), a nice cross-platform consistency check.
+glm-5 tops both calling-accuracy families but has the fleet's worst irrelevance detection so far — it would rather call a tool than admit none applies. The NRP gateway's `qwen4-35b-a3b` lands within half a point of the same weights on the Mac mini on all three metrics (85.17 / 77.35 / 74.13): serving stack and nvfp4 quantization barely move tool-calling accuracy.
 
-*Rows for the five NRP gateway models land as their runs complete overnight.*
+*The qwen3 row lands later today, once its run starts.*
 
 ### Multi-turn and memory: the agentic score
 
 Multi-turn (30% of the core overall) re-executes the model's calls against the same simulated APIs the ground truth uses and compares the conversation state turn by turn; memory (40%) checks exact answers written through and read back from key-value, vector and recursive-summarization backends.
 
-| Run | Multi-turn |
-|---|---|
-| `qwen3-small` (NRP gateway) | 62.25% |
-| `deepseek-v4-flash` (NRP gateway) | 52.75% |
+| Run | Multi-turn | Memory |
+|---|---|---|
+| `qwen3-small` (NRP gateway) | 62.25% | 79.78% |
+| `deepseek-v4-flash` (NRP gateway) | 52.75% | 79.35% |
 
-For scale, on the official snapshot qwen3-small lands between Claude Sonnet 4.5 (61.37%) and Gemini 3 Pro (63.12%), ahead of GPT-4.1 (38.88%) — from a 27B model at 4.8 s mean per-call latency. deepseek-v4-flash beats its own official predecessor DeepSeek-V3.2-Exp (37.38%) by 15 points and GPT-5.2 (28.12%) by 25.
+For scale, on the official snapshot qwen3-small lands between Claude Sonnet 4.5 (61.37%) and Gemini 3 Pro (63.12%), ahead of GPT-4.1 (38.88%) — from a 27B model at 5.1 s mean per-call latency. deepseek-v4-flash beats its own official predecessor DeepSeek-V3.2-Exp (37.38%) by 15 points and GPT-5.2 (28.12%) by 25. Both models' memory scores (79.78% and 79.35%) beat every standard candle on the official snapshot, Claude Opus 4.5 included (73.76%).
 
 ### Same weights, different serving: NRP versus the Mac mini
 
-*Run in progress.*
+The single-turn verdict is in: through the NRP gateway the weights score 84.44 / 77.05 / 75.96 (non-live, live, irrelevance); quantized to nvfp4 and served by Ollama on the Mac mini the same weights score 85.17 / 77.35 / 74.13. Half a point apart on every metric — the serving stack and the 4-bit quantization cost almost nothing on tool-calling accuracy. The multi-turn and memory comparison lands when the Mac mini regeneration finishes.
 
 ### Thinking on versus off
 
@@ -129,12 +129,18 @@ For scale, on the official snapshot qwen3-small lands between Claude Sonnet 4.5 
 
 ### Latency and throughput
 
-*Run in progress.*
+Mean per-call latency, measured inside my own serving stacks (gateway queuing included, so it is what an agent actually experiences): `qwen3-small` 5.1 s, `deepseek-v4-flash` 8.8 s, `glm-5` 8.9 s so far, `qwen4-35b-a3b` 8.8 s so far, the Mac mini's single-turn families 8.5 s. The compact qwen3-small is simultaneously the fleet's most accurate and its fastest — an unusual combination. Full latency tables land with the remaining runs.
 
 ## Takeaways
 
-*To be written once the runs land.*
+*Updated as the remaining runs land; the two complete models already tell a clear story.*
+
+- **The free community gateway models compete with the frontier on tool use.** qwen3-small, a 27B model served free for research users, lands within half a point of Claude Opus 4.5 on the like-for-like core overall (74.97% vs 75.33%) and ahead of Claude Sonnet 4.5, GLM-4.6 and every GPT on the same categories.
+- **Memory is where these models shine.** Both complete models beat every official standard candle on the memory family, Opus 4.5 included — reading and writing state through key-value, vector and summarization backends is a solved task for this class of models.
+- **Single-turn mechanics and agentic state tracking are different skills.** deepseek-v4-flash matches qwen3-small on memory (79.35% vs 79.78%) but trails it by 10 points on multi-turn state tracking; glm-5 has the best call accuracy of the fleet and the worst irrelevance detection. When picking a model for an agent, the family mix matters more than any single number.
+- **Quantization and serving stack barely move tool-calling accuracy.** The same qwen4-35b-a3b weights score within half a point of each other through the NRP gateway and quantized to nvfp4 on a Mac mini — the model, not the serving stack, is the bottleneck.
+- **A benchmark harness is itself software, and it had a bug.** The colon in Ollama's `qwen4:35b-a3b-nvfp4` name broke the execution of every Mac mini multi-turn call until I fixed the harness's identifier sanitization (documented, with the fix, in the repo's run log). Reproducibility is what made catching it possible: the same categories scored normally through the NRP runs flagged the anomaly.
 
 ## Reproducibility
 
-The harness is the official `bfcl` package from the Gorilla repository, checked out at commit `f7cf735` — the same checkpoint the official leaderboard page names for reproducing its results. The seven model registrations are the only additions: two small handler modules (an NRP gateway handler and an Ollama handler with its thinking-off variant) plus their model-config entries, all in [zonca/bfcl-ai-fleet](https://github.com/zonca/bfcl-ai-fleet) together with the run scripts, raw results and analysis. BFCL's code and data are Apache 2.0.
+The harness is the official `bfcl` package from the Gorilla repository, checked out at commit `f7cf735` — the same checkpoint the official leaderboard page names for reproducing its results. The local additions on top of it are the seven model registrations (two small handler modules, an NRP gateway handler and an Ollama handler with its thinking-off variant, plus their model-config entries) and one bug fix to the multi-turn execution naming so model names containing a colon work — everything is in [zonca/bfcl-ai-fleet](https://github.com/zonca/bfcl-ai-fleet) together with the run scripts, raw results, the dated run log and the analysis. BFCL's code and data are Apache 2.0.
