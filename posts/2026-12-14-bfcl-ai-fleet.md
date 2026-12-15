@@ -74,7 +74,7 @@ GLM-4.6 was the best open-weights entry on that snapshot, ahead of every GPT —
 
 ## Results
 
-*Overnight status (04:30 PT): qwen3-small is COMPLETE — core overall 74.97%. deepseek is generating its memory family; glm-5's multi-turn (its long pole, ~10 h at the 2-request cap) and the Mac mini's are running; qwen4-35b-a3b has started its single-turns on the NRP side.*
+*Overnight status (05:15 PT): qwen3-small is COMPLETE — core overall 74.97%. deepseek's memory family is ~50 recursive-summarization entries from done (second core overall ~05:45); the Mac mini's multi-turn is 10 entries from done; glm-5 and qwen4-35b are grinding through their long families.*
 
 ### Core overall (the headline)
 
@@ -101,8 +101,9 @@ The compact 27B model on the free community gateway lands within half a point of
 | `qwen3-small` (NRP gateway) | 86.40% | 79.79% | 77.65% |
 | `deepseek-v4-flash` (NRP gateway) | 83.48% | 75.94% | 74.60% |
 | `glm-5` (NRP gateway) | 88.19% | 80.16% | 70.97% |
+| `qwen4-35b-a3b` (NRP gateway) | 84.44% | — | — |
 
-glm-5 tops both calling-accuracy families but has the fleet's worst irrelevance detection so far — it would rather call a tool than admit none applies.
+glm-5 tops both calling-accuracy families but has the fleet's worst irrelevance detection so far — it would rather call a tool than admit none applies. The NRP gateway's `qwen4-35b-a3b` lands within a point of the same weights on the Mac mini (85.17% non-live), a nice cross-platform consistency check.
 
 *Rows for the five NRP gateway models land as their runs complete overnight.*
 
