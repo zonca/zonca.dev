@@ -74,7 +74,7 @@ GLM-4.6 was the best open-weights entry on that snapshot, ahead of every GPT —
 
 ## Results
 
-*Overnight status (01:30 PT): four runs have complete single-turn scores (table below); qwen3-small and deepseek-v4-flash are in multi-turn and on pace for complete core-overall results around 03:00; glm-5's live family and the Mac mini's multi-turn are still running. Zero infrastructure errors except 5 queued transport retries in deepseek's live family.*
+*Overnight status (03:00 PT): qwen3-small is generating its last family (memory) and lands the first complete core overall around 05:10; deepseek is 70% through multi-turn; glm-5 is 44% through live; the Mac mini is 77% through multi-turn. Zero errors except 5 queued transport retries in deepseek's live family.*
 
 ### Single-turn core
 
@@ -91,7 +91,13 @@ GLM-4.6 was the best open-weights entry on that snapshot, ahead of every GPT —
 
 ### Multi-turn and memory: the agentic score
 
-*Run in progress.*
+Multi-turn (30% of the core overall) re-executes the model's calls against the same simulated APIs the ground truth uses and compares the conversation state turn by turn; memory (40%) checks exact answers written through and read back from key-value, vector and recursive-summarization backends.
+
+| Run | Multi-turn |
+|---|---|
+| `qwen3-small` (NRP gateway) | 62.25% |
+
+For scale, on the official snapshot that lands between Claude Sonnet 4.5 (61.37%) and Gemini 3 Pro (63.12%), ahead of GPT-4.1 (38.88%) — from a 27B model at 4.8 s mean per-call latency.
 
 ### Same weights, different serving: NRP versus the Mac mini
 
