@@ -74,7 +74,7 @@ GLM-4.6 was the best open-weights entry on that snapshot, ahead of every GPT —
 
 ## Results
 
-*Overnight status (05:15 PT): qwen3-small is COMPLETE — core overall 74.97%. deepseek's memory family is ~50 recursive-summarization entries from done (second core overall ~05:45); the Mac mini's multi-turn is 10 entries from done; glm-5 and qwen4-35b are grinding through their long families.*
+*Overnight status (06:00 PT): two complete core overalls — qwen3-small 74.97%, deepseek-v4-flash 70.97%. Found and fixed a harness bug overnight: the Mac mini's Ollama model name (`qwen4:35b-a3b-nvfp4`) contains a colon that broke the execution of its multi-turn tool calls, so its multi-turn/memory families are being regenerated with the fix (its single-turn scores were never affected). glm-5 and qwen4-35b-a3b are still grinding through their long families.*
 
 ### Core overall (the headline)
 
@@ -85,11 +85,12 @@ The like-for-like metric: 10% non-live + 10% live + 10% irrelevance + 30% multi-
 | Claude Opus 4.5 (official) | 75.33% |
 | `qwen3-small` (NRP gateway) | **74.97%** |
 | Claude Sonnet 4.5 (official) | 70.03% |
+| `deepseek-v4-flash` (NRP gateway) | 70.97% |
 | GLM-4.6 thinking (official) | 68.02% |
 | Gemini 3 Pro Preview (official) | 65.41% |
 | GPT-5.2 (official) | 49.93% |
 
-The compact 27B model on the free community gateway lands within half a point of Claude Opus 4.5 on the same categories — ahead of every other standard candle, including Claude Sonnet 4.5 and every GPT. Its memory family score (79.78%) actually beats Opus 4.5's official 73.76%.
+The compact 27B model on the free community gateway lands within half a point of Claude Opus 4.5 on the same categories — ahead of every other standard candle, including Claude Sonnet 4.5 and every GPT. Its memory family score (79.78%) actually beats Opus 4.5's official 73.76%. deepseek-v4-flash edges past Claude Sonnet 4.5 as well, with a memory score (79.35%) in the same territory.
 
 ### Single-turn core
 
