@@ -15,11 +15,13 @@ max_retries = 2
 retry_wait_time = 2
 max_concurrency = 32
 
-# A 403 or a 429 is a site refusing automated clients (Stack Overflow, ACM,
+# A 403, 409 or 429 is a site refusing automated clients (Stack Overflow, ACM,
 # LinkedIn, Medium, mybinder and friends all do), not a dead link: a reader
-# with a browser still gets the page. Without this the check fails on hosts
+# with a browser still gets the page. The 409 case is a cookie challenge that
+# only JavaScript can answer, such as gunshowcomic.com setting its
+# "humans_21909" cookie and reloading. Without this the check fails on hosts
 # that work perfectly well and the baseline fills up with them.
-accept = ["200..=299", "403", "429"]
+accept = ["200..=299", "403", "409", "429"]
 
 # Private and loopback addresses are placeholders in tutorials, never targets.
 exclude_all_private = true
