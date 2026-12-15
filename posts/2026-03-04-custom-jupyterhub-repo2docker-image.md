@@ -29,7 +29,7 @@ To make this as easy as possible, I have created a template repository that has 
 
 *   **Template repository:** <https://github.com/zonca/custom-jupyterhub-repo2docker-image>  
 *   **Previous Dockerfile-based repository:** <https://github.com/zonca/custom-jupyterhub-docker-image> *(for comparison)*
-*   **Latest integration run:** <https://github.com/zonca/custom-jupyterhub-repo2docker-image/actions/runs/22652277154>
+*   **Integration test runs:** <https://github.com/zonca/custom-jupyterhub-repo2docker-image/actions/workflows/z2jh-integration.yml>
 
 #### How this differs from the traditional Dockerfile approach
 
