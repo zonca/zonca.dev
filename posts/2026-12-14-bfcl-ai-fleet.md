@@ -74,7 +74,22 @@ GLM-4.6 was the best open-weights entry on that snapshot, ahead of every GPT —
 
 ## Results
 
-*Overnight status (03:45 PT): qwen3-small's memory family is 90% done — the first complete core overall lands within the hour; deepseek is generating its memory family; glm-5's live family is 85% done; the Mac mini's multi-turn is 84%. Zero errors except 9 queued transport retries in deepseek's run.*
+*Overnight status (04:30 PT): qwen3-small is COMPLETE — core overall 74.97%. deepseek is generating its memory family; glm-5's multi-turn (its long pole, ~10 h at the 2-request cap) and the Mac mini's are running; qwen4-35b-a3b has started its single-turns on the NRP side.*
+
+### Core overall (the headline)
+
+The like-for-like metric: 10% non-live + 10% live + 10% irrelevance + 30% multi-turn + 40% memory, recomputed identically for my models and the official snapshot (web search excluded, since I do not run it).
+
+| Run | Core overall |
+|---|---|
+| Claude Opus 4.5 (official) | 75.33% |
+| `qwen3-small` (NRP gateway) | **74.97%** |
+| Claude Sonnet 4.5 (official) | 70.03% |
+| GLM-4.6 thinking (official) | 68.02% |
+| Gemini 3 Pro Preview (official) | 65.41% |
+| GPT-5.2 (official) | 49.93% |
+
+The compact 27B model on the free community gateway lands within half a point of Claude Opus 4.5 on the same categories — ahead of every other standard candle, including Claude Sonnet 4.5 and every GPT. Its memory family score (79.78%) actually beats Opus 4.5's official 73.76%.
 
 ### Single-turn core
 
@@ -85,7 +100,9 @@ GLM-4.6 was the best open-weights entry on that snapshot, ahead of every GPT —
 | Mac mini `qwen4-35b-a3b-nvfp4`, thinking on | 85.17% | 77.35% | 74.13% |
 | `qwen3-small` (NRP gateway) | 86.40% | 79.79% | 77.65% |
 | `deepseek-v4-flash` (NRP gateway) | 83.48% | 75.94% | 74.60% |
-| `glm-5` (NRP gateway) | 88.19% | — | — |
+| `glm-5` (NRP gateway) | 88.19% | 80.16% | 70.97% |
+
+glm-5 tops both calling-accuracy families but has the fleet's worst irrelevance detection so far — it would rather call a tool than admit none applies.
 
 *Rows for the five NRP gateway models land as their runs complete overnight.*
 
