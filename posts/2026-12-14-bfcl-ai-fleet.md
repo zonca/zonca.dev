@@ -74,11 +74,17 @@ GLM-4.6 was the best open-weights entry on that snapshot, ahead of every GPT —
 
 ## Results
 
-*Results are being added as the overnight runs complete. The sections below are the planned cuts.*
+*Overnight status: runs started 21:00 PT and this section fills in family by family as they complete. The Mac mini thinking-on run landed its single-turn families first; the NRP lanes and the remaining families are still grinding. The like-for-like "core overall" (without web search) appears once a model has all four families.*
 
 ### Single-turn core
 
-*Run in progress.*
+3,641 of the 5,010 entries: AST-style calls, parallel and multiple calls across three languages, the live user-contributed functions, and irrelevance detection. This is where a model shows whether it nails the mechanics of tool calling.
+
+| Run | Non-live | Live | Irrelevance |
+|---|---|---|---|
+| Mac mini `qwen4-35b-a3b-nvfp4`, thinking on | 85.17% | 77.35% | 74.13% |
+
+*Rows for the five NRP gateway models land as their runs complete overnight.*
 
 ### Multi-turn and memory: the agentic score
 
