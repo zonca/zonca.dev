@@ -9,6 +9,10 @@ title: Deploy a ChatGPT-like LLM on Jetstream with llama.cpp, tested on g3.mediu
 
 ---
 
+This version has been superseded: the current tutorial is
+[Deploy a ChatGPT-like LLM on Jetstream with Gemma 4 12B](./2026-12-15-jetstream-llm-gemma4-12b.md),
+which moves to Gemma 4 12B and builds the upstream `llama.cpp` server.
+
 This is a tested follow-up and updated standalone version of
 [Deploy a ChatGPT-like LLM on Jetstream with llama.cpp](./2025-09-30-jetstream-llm-llama-cpp.md).
 I ran the deployment end to end on a fresh Jetstream Ubuntu 24 `g3.medium` instance and folded the corrections, runtime notes, and performance measurements into the walkthrough below so you do not need to jump back and forth between posts.
