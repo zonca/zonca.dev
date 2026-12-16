@@ -82,6 +82,11 @@ The deploy itself is wired like this:
 - The `commit-baseline` job pushes the regenerated `tests/baseline/` fixture back
   to `main` with the `BASELINE_DEPLOY_KEY` deploy key, which is a bypass actor of
   the `Tests` ruleset.
+- Cloudflare account & DNS management: the `zonca.dev` zone is managed under
+  `zoncadev@andreazonca.com` (Zone ID `0329b31ff18e0b79ddcf0cafa7a9c72f`). A scoped
+  `Zone:DNS:Edit` API token (`zoncadev edit dns`) is stored in Bitwarden under
+  `dash.cloudflare.com` (`zoncadev@andreazonca.com`, custom field
+  `DNS API Token zonca.dev`).
 
 ## URL integrity
 
