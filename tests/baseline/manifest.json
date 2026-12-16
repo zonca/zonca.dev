@@ -5656,6 +5656,19 @@
     "draft": false
   },
   {
+    "source": "posts/2026-12-15-jetstream-llm-gemma4-12b.md",
+    "source_type": "md",
+    "canonical": "/posts/2026-12-15-jetstream-llm-gemma4-12b.html",
+    "title": "Deploy a ChatGPT-like LLM on Jetstream with Gemma 4 12B",
+    "date": "2026-12-15",
+    "categories": [
+      "jetstream",
+      "llm"
+    ],
+    "aliases": [],
+    "draft": false
+  },
+  {
     "source": "posts/2026-12-15-nrp-retires-kimi-code.md",
     "source_type": "md",
     "canonical": "/posts/2026-12-15-nrp-retires-kimi-code.html",
