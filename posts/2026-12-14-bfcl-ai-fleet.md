@@ -74,7 +74,7 @@ GLM-4.6 was the best open-weights entry on that snapshot, ahead of every GPT —
 
 ## Results
 
-*Status (19:15 PT): two complete core overalls — qwen3-small 74.97%, deepseek-v4-flash 70.97% — and five single-turn sets. The NRP lanes paused 09:00–19:00 as a daytime fair-use courtesy and resumed at 19:00; the Mac mini regenerated its multi-turn family all day after the harness colon-bug fix (verified: zero execution errors). glm-5, qwen3 and qwen4-35b-a3b complete overnight; the remaining numbers land here as they do.*
+*Status (Dec 17, 10:30 PT): all five NRP gateway models and the Mac mini thinking-on run are complete; only the Mac mini thinking-off agentic families are still running (done overnight). Every number below is final except where marked.*
 
 ### Core overall (the headline)
 
@@ -82,15 +82,19 @@ The like-for-like metric: 10% non-live + 10% live + 10% irrelevance + 30% multi-
 
 | Run | Core overall |
 |---|---|
+| `glm-5` (NRP gateway) | **76.63%** |
 | Claude Opus 4.5 (official) | 75.33% |
-| `qwen3-small` (NRP gateway) | **74.97%** |
+| `qwen3-small` (NRP gateway) | 74.97% |
 | `deepseek-v4-flash` (NRP gateway) | 70.97% |
 | Claude Sonnet 4.5 (official) | 70.03% |
+| `qwen4-35b-a3b` (NRP gateway) | 69.79% |
+| `qwen3` (NRP gateway) | 69.25% |
+| Mac mini `qwen4-35b-a3b-nvfp4`, thinking on | 68.89% |
 | GLM-4.6 thinking (official) | 68.02% |
 | Gemini 3 Pro Preview (official) | 65.41% |
 | GPT-5.2 (official) | 49.93% |
 
-The compact 27B model on the free community gateway lands within half a point of Claude Opus 4.5 on the same categories — ahead of every other standard candle, including Claude Sonnet 4.5 and every GPT. Its memory family score (79.78%) actually beats Opus 4.5's official 73.76%. deepseek-v4-flash edges past Claude Sonnet 4.5 as well, with a memory score (79.35%) in the same territory.
+The headline result: **glm-5 beats Claude Opus 4.5 on the like-for-like categories** — 76.63% vs 75.33% — with the best memory score of anything I measured, mine or official (85.81%, twelve points above Opus). qwen3-small, the compact 27B model on the free community gateway, lands within half a point of Opus and ahead of Claude Sonnet 4.5, GLM-4.6 and every GPT. deepseek-v4-flash edges past Sonnet as well. Every model in my fleet clears GPT-5.2 by nearly 19 points.
 
 ### Single-turn core
 
@@ -98,16 +102,15 @@ The compact 27B model on the free community gateway lands within half a point of
 
 | Run | Non-live | Live | Irrelevance |
 |---|---|---|---|
-| Mac mini `qwen4-35b-a3b-nvfp4`, thinking on | 85.17% | 77.35% | 74.13% |
-| `qwen3-small` (NRP gateway) | 86.40% | 79.79% | 77.65% |
-| `deepseek-v4-flash` (NRP gateway) | 83.48% | 75.94% | 74.60% |
 | `glm-5` (NRP gateway) | 88.19% | 80.16% | 70.97% |
+| `qwen3-small` (NRP gateway) | 86.40% | 79.79% | 77.65% |
+| `qwen3` (NRP gateway) | 85.44% | 75.35% | 74.91% |
+| Mac mini `qwen4-35b-a3b-nvfp4`, thinking on | 85.17% | 77.35% | 74.13% |
 | `qwen4-35b-a3b` (NRP gateway) | 84.44% | 77.05% | 75.96% |
-| `qwen3` (NRP gateway) | 85.44% | — | — |
+| `deepseek-v4-flash` (NRP gateway) | 83.48% | 75.94% | 74.60% |
+| Mac mini `qwen4-35b-a3b-nvfp4`, thinking off | 74.58% | 73.43% | 74.34% |
 
-glm-5 tops both calling-accuracy families but has the fleet's worst irrelevance detection so far — it would rather call a tool than admit none applies. The NRP gateway's `qwen4-35b-a3b` lands within half a point of the same weights on the Mac mini on all three metrics (85.17 / 77.35 / 74.13): serving stack and nvfp4 quantization barely move tool-calling accuracy.
-
-*qwen3's remaining single-turn columns land tonight; its agentic families run overnight.*
+glm-5 tops both calling-accuracy families but has the fleet's worst irrelevance detection — it would rather call a tool than admit none applies. The most striking row is the last one: the same Mac mini weights with thinking off lose 10.6 points on non-live and 3.9 on live compared to thinking on, while irrelevance is unchanged. Thinking mode, not the weights, is doing the mechanical work.
 
 ### Multi-turn and memory: the agentic score
 
@@ -115,31 +118,67 @@ Multi-turn (30% of the core overall) re-executes the model's calls against the s
 
 | Run | Multi-turn | Memory |
 |---|---|---|
+| `glm-5` (NRP gateway) | 61.25% | **85.81%** |
 | `qwen3-small` (NRP gateway) | 62.25% | 79.78% |
+| Mac mini `qwen4-35b-a3b-nvfp4`, thinking on | 59.00% | 68.82% |
+| `qwen4-35b-a3b` (NRP gateway) | 55.12% | 73.76% |
 | `deepseek-v4-flash` (NRP gateway) | 52.75% | 79.35% |
+| `qwen3` (NRP gateway) | 49.62% | 76.99% |
 
-For scale, on the official snapshot qwen3-small lands between Claude Sonnet 4.5 (61.37%) and Gemini 3 Pro (63.12%), ahead of GPT-4.1 (38.88%) — from a 27B model at 5.1 s mean per-call latency. deepseek-v4-flash beats its own official predecessor DeepSeek-V3.2-Exp (37.38%) by 15 points and GPT-5.2 (28.12%) by 25. Both models' memory scores (79.78% and 79.35%) beat every standard candle on the official snapshot, Claude Opus 4.5 included (73.76%).
+For scale on the official snapshot: glm-5's multi-turn (61.25%) sits right at Claude Sonnet 4.5 (61.37%) — though a tier below its own official predecessor GLM-4.6 (68.00%) and Opus (68.38%) — while its memory score beats everything official by twelve points. qwen3-small's multi-turn lands between Sonnet 4.5 and Gemini 3 Pro (63.12%), ahead of GPT-4.1 (38.88%), from a 27B model. deepseek-v4-flash beats its official predecessor DeepSeek-V3.2-Exp (37.38%) by 15 points and GPT-5.2 (28.12%) by 25. Every fleet model's memory score clears the best official candle (Opus, 73.76%) except the two qwen4-35b-a3b variants, which tie (NRP gateway, exactly 73.76%) or trail (Mac mini, 68.82%).
 
 ### Same weights, different serving: NRP versus the Mac mini
 
-The single-turn verdict is in: through the NRP gateway the weights score 84.44 / 77.05 / 75.96 (non-live, live, irrelevance); quantized to nvfp4 and served by Ollama on the Mac mini the same weights score 85.17 / 77.35 / 74.13. Half a point apart on every metric — the serving stack and the 4-bit quantization cost almost nothing on tool-calling accuracy. The multi-turn and memory comparison lands when the Mac mini regeneration finishes.
+The full comparison, same qwen4-35b-a3b weights both sides:
+
+| | NRP gateway | Mac mini, nvfp4 + thinking on |
+|---|---|---|
+| Non-live | 84.44% | 85.17% |
+| Live | 77.05% | 77.35% |
+| Irrelevance | 75.96% | 74.13% |
+| Multi-turn | 55.12% | 59.00% |
+| Memory | 73.76% | 68.82% |
+| **Core overall** | **69.79%** | **68.89%** |
+
+Single-turn accuracy is within half a point either way — serving stack and 4-bit quantization barely move tool-calling mechanics. The interesting split is agentic: the Mac mini is four points better on multi-turn state tracking, while the gateway is five points better on memory. The Mac mini serves a 32K context, and the memory family's prerequisite conversations are the longest in the benchmark — the same context limit that rules out some multi-turn long-context entries for it plausibly costs it here. One point of core overall apart: for tool use, the model matters, the serving stack mostly does not.
 
 ### Thinking on versus off
 
-*Run in progress.*
+The single-turn verdict is in (Mac mini, same weights and quantization):
+
+| | Thinking on | Thinking off |
+|---|---|---|
+| Non-live | 85.17% | 74.58% |
+| Live | 77.35% | 73.43% |
+| Irrelevance | 74.13% | 74.34% |
+
+Thinking mode is worth **10.6 points on non-live call accuracy** and 3.9 on live, with irrelevance unchanged — reasoning effort is where the mechanical tool-calling ability lives for these weights. The multi-turn and memory comparison lands overnight. Single-turn latency is essentially unchanged by thinking mode (8.5 s on, 8.8 s off mean per call): the nvfp4 model thinks fast, it just thinks better.
 
 ### Latency and throughput
 
-Mean per-call latency, measured inside my own serving stacks (gateway queuing included, so it is what an agent actually experiences): `qwen3-small` 5.1 s, `deepseek-v4-flash` 8.8 s, `glm-5` 8.9 s so far, `qwen4-35b-a3b` 8.8 s so far, the Mac mini's single-turn families 8.5 s. The compact qwen3-small is simultaneously the fleet's most accurate and its fastest — an unusual combination. Full latency tables land with the remaining runs.
+Mean per-call latency over the full runs, measured inside my own serving stacks (gateway queuing included, so it is what an agent actually experiences):
+
+| Run | Mean per-call latency |
+|---|---|
+| `qwen3-small` (NRP gateway) | 5.1 s |
+| Mac mini, thinking off (single-turns so far) | 8.8 s |
+| `deepseek-v4-flash` (NRP gateway) | 8.9 s |
+| `qwen4-35b-a3b` (NRP gateway) | 11.3 s |
+| `glm-5` (NRP gateway) | 11.6 s |
+| `qwen3` (NRP gateway) | 19.2 s |
+| Mac mini, thinking on | 20.5 s |
+
+The compact qwen3-small is simultaneously the fleet's most accurate and its fastest — an unusual combination. The two slow rows are the price of thinking: qwen3 defaults to `xhigh` reasoning effort on the gateway, and the Mac mini's overall mean is pulled up by its long agentic entries.
 
 ## Takeaways
 
-*Updated as the remaining runs land; the two complete models already tell a clear story.*
+*Complete except the Mac mini thinking-off agentic families, which land overnight.*
 
-- **The free community gateway models compete with the frontier on tool use.** qwen3-small, a 27B model served free for research users, lands within half a point of Claude Opus 4.5 on the like-for-like core overall (74.97% vs 75.33%) and ahead of Claude Sonnet 4.5, GLM-4.6 and every GPT on the same categories.
-- **Memory is where these models shine.** Both complete models beat every official standard candle on the memory family, Opus 4.5 included — reading and writing state through key-value, vector and summarization backends is a solved task for this class of models.
-- **Single-turn mechanics and agentic state tracking are different skills.** deepseek-v4-flash matches qwen3-small on memory (79.35% vs 79.78%) but trails it by 10 points on multi-turn state tracking; glm-5 has the best call accuracy of the fleet and the worst irrelevance detection. When picking a model for an agent, the family mix matters more than any single number.
-- **Quantization and serving stack barely move tool-calling accuracy.** The same qwen4-35b-a3b weights score within half a point of each other through the NRP gateway and quantized to nvfp4 on a Mac mini — the model, not the serving stack, is the bottleneck.
+- **glm-5 beats Claude Opus 4.5 on the like-for-like core overall** (76.63% vs 75.33%), driven by the best memory score of anything I measured, official models included (85.81%). Its weakness is real too: the worst irrelevance detection in the fleet — it would rather call a tool than admit none applies.
+- **The free community gateway models compete with the frontier on tool use.** Every model in my fleet clears GPT-5.2 by nearly 19 points; the compact, free-to-use qwen3-small lands within half a point of Opus and ahead of Claude Sonnet 4.5.
+- **The flagship is not the best tool caller in its own family.** qwen3 — the gateway's flagship, thinking at `xhigh`, 19.2 s per call — scores 69.25%, six points behind the compact qwen3-small at 74.97% and 5.1 s. Bigger and slower is not better at tool use here.
+- **Thinking mode is worth 10.6 points of call accuracy** on the same Mac mini weights (non-live: 85.17% on, 74.58% off) at unchanged single-turn latency. Reasoning effort, not the weights, does the mechanical work.
+- **Serving stack and quantization barely move the result**: the same weights score within one core-overall point through the NRP gateway and quantized to nvfp4 on a Mac mini. The one visible gap is memory (73.76% vs 68.82%), consistent with the Mac mini's 32K context against the benchmark's longest prerequisite conversations.
 - **A benchmark harness is itself software, and it had a bug.** The colon in Ollama's `qwen4:35b-a3b-nvfp4` name broke the execution of every Mac mini multi-turn call until I fixed the harness's identifier sanitization (documented, with the fix, in the repo's run log). Reproducibility is what made catching it possible: the same categories scored normally through the NRP runs flagged the anomaly.
 
 ## Reproducibility
