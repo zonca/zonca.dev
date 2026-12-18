@@ -5683,6 +5683,21 @@
     "draft": false
   },
   {
+    "source": "posts/2026-12-18-testing-a-tutorial-with-parallel-llm-agents.md",
+    "source_type": "md",
+    "canonical": "/posts/2026-12-18-testing-a-tutorial-with-parallel-llm-agents.html",
+    "title": "Testing a cloud tutorial end to end with three parallel LLM agents",
+    "date": "2026-12-18",
+    "categories": [
+      "ai",
+      "llm",
+      "automation",
+      "documentation"
+    ],
+    "aliases": [],
+    "draft": false
+  },
+  {
     "source": "posts/italian-classes-chess-san-diego-2025.md",
     "source_type": "md",
     "canonical": "/posts/italian-classes-chess-san-diego-2025.html",
