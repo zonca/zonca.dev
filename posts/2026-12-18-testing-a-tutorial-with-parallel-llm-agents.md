@@ -68,7 +68,9 @@ The experiment needs a clean environment and a narrow interface:
 
 The harness itself is a single Python file of about 400 lines that talks to an OpenAI-compatible
 API. I ran a hosted Qwen 3 model on the NRP endpoint, with the API key read from the environment
-and never written to the logs or the repository.
+and never written to the logs or the repository. The code is public in a
+[gist with the harness and report recovery script](https://gist.github.com/zonca/75e50c854a5ede3ad5d003d3c6ffc7b3),
+with a short README; it needs only the Python standard library and `ssh`.
 
 ## Why not an AI coding CLI?
 
@@ -79,8 +81,9 @@ The short answer is that the tutorial, not the agent, is the thing under test. A
 built for editing a repository: it arrives with a system prompt and tools tuned for that job, it
 loads project configuration, and its behavior changes with every release. That is useful when
 you want a coding assistant, but it adds variables that have nothing to do with the page a reader
-will see. With the custom harness the prompt is the page, the tool list is one bash call, and the
-model settings and limits are logged with the run.
+will see. With the custom harness the prompt is the page, the tool list is one bash call,
+every request and command output is written to a JSON log, and the model settings and limits are
+logged with the run.
 
 There is also a placement problem. If the CLI runs locally, its shell needs access to the remote
 machine and to local files that the tutorial never mentions. If it is installed inside the VM, it
