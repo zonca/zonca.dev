@@ -57,6 +57,12 @@ exclude = [
     'https?://(www\.)?journals\.elsevier\.com/',  # 400 to automated clients
     # Services that render on demand and answer 503 intermittently.
     'https?://nbviewer\.(ipython|jupyter)\.org/',
+    # Hosts that time out from GitHub's runners while answering in well under
+    # a second from elsewhere (the same four URLs on the 2026-12-16 and
+    # 2026-12-18 runs): NERSC JupyterHub, MIT STAR cluster page, GWOSC events.
+    'https?://jupyter\.nersc\.gov/',
+    'https?://star\.mit\.edu/cluster/',
+    'https?://gwosc\.org/eventapi/',
 ]
 
 # Local build output and vendored code, in case lychee is pointed at the tree.
