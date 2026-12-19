@@ -6344,6 +6344,21 @@
     "draft": false
   },
   {
+    "source": "posts/2026-12-18-simons-observatory-sky-simulations.ipynb",
+    "source_type": "ipynb",
+    "canonical": "/posts/2026-12-18-simons-observatory-sky-simulations.html",
+    "title": "Simons Observatory sky simulations with PySM and healpy projview",
+    "date": "2026-12-18",
+    "categories": [
+      "python",
+      "healpy",
+      "pysm",
+      "cmb"
+    ],
+    "aliases": [],
+    "draft": false
+  },
+  {
     "source": "src/pages/index.astro",
     "source_type": "astro",
     "canonical": "/index.html",
