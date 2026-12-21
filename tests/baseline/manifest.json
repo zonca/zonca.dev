@@ -5698,6 +5698,20 @@
     "draft": false
   },
   {
+    "source": "posts/2026-12-21-bfcl-ai-fleet.md",
+    "source_type": "md",
+    "canonical": "/posts/2026-12-21-bfcl-ai-fleet.html",
+    "title": "Ranking my own AI fleet with the Berkeley Function Calling Benchmark",
+    "date": "2026-12-21",
+    "categories": [
+      "ai",
+      "llm",
+      "macmini"
+    ],
+    "aliases": [],
+    "draft": false
+  },
+  {
     "source": "posts/italian-classes-chess-san-diego-2025.md",
     "source_type": "md",
     "canonical": "/posts/italian-classes-chess-san-diego-2025.html",
