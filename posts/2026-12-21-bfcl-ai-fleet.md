@@ -1,14 +1,10 @@
 ---
 title: "Ranking my own AI fleet with the Berkeley Function Calling Benchmark"
-date: '2026-12-14'
+date: '2026-12-21'
 categories: [ai, llm, macmini]
 layout: post
-draft: true
 description: "An objective ranking of the LLMs I actually use — the NRP community gateway's DeepSeek, GLM and Qwen models and a Mac mini Qwen4 — with the Berkeley Function Calling Leaderboard: the same harness as the official leaderboard, published reference numbers for Claude, Gemini and GPT, and built-in experiments on quantization and thinking mode."
 ---
-
-<!-- Draft: all seven runs are complete and every number is final. Awaiting review
-     before publication (date TBD). Companion repo: https://github.com/zonca/bfcl-ai-fleet -->
 
 My coding agents run on models I can actually reach: five models on the [NRP](https://nrp.ai/documentation/userdocs/ai/llm-managed/) community LLM gateway (a free, fair-use GPU cluster service run for research users), and one on my own Mac mini through [Ollama](https://ollama.com). Which of these is the smartest at tool use — the thing that actually decides whether a coding agent gets things done? Vendor marketing does not answer that, and neither does my impression after a week of use.
 
