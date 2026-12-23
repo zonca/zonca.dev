@@ -1,6 +1,6 @@
 {
   "_comment": "Known-broken external links, checked by scripts/check_links.py. CI fails on any broken link that is not listed here. Regenerate with `python3 scripts/check_links.py --update`; this file should shrink as old posts are fixed.",
-  "updated": "2026-12-03",
+  "updated": "2026-12-23",
   "known_broken": [
     {
       "url": "http://bit.ly/ml-ec2-ipynb",
@@ -148,10 +148,6 @@
       "status": 404
     },
     {
-      "url": "https://osf.io/gkz9v/download",
-      "status": 500
-    },
-    {
       "url": "https://portal.usecustos.org/"
     },
     {
@@ -200,10 +196,6 @@
     {
       "url": "https://www.esa.int/Science_Exploration/Space_Science/Planck",
       "status": 404
-    },
-    {
-      "url": "https://www.linkedin.com/in/andreazonca/",
-      "status": 999
     },
     {
       "url": "https://www.nersc.gov/users/computational-systems/hopper/cluster-compatibility-mode/",

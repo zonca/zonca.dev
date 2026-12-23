@@ -140,7 +140,7 @@ the PR implementing the fixes.
 - Zhao et al. (2018), Spherical Superpixel Segmentation, IEEE Trans. Multimedia 20(6), 1406-1417:
   https://doi.org/10.1109/TMM.2017.2772842
 - Wan et al. (2018), Spherical Superpixels: Benchmark and Evaluation, ACCV, LNCS 11366, 703-717:
-  http://cic.tju.edu.cn/faculty/lwan/paper/sphsp18/SphSP.html
+  https://doi.org/10.1007/978-3-030-20876-9_44
 - Giraud et al. (2020), Generalized Shortest Path-based Superpixels for Accurate Segmentation of
   Spherical Images, ICPR:
   https://arxiv.org/abs/2004.07394
