@@ -12,17 +12,17 @@ layout: post
 
 This post describes how to deploy the [Dask Operator for Kubernetes](https://kubernetes.dask.org/) alongside a Helm-based JupyterHub installation on a Jetstream2 Kubernetes cluster (Magnum). The Operator provides a Kubernetes-native way to create and manage Dask clusters via custom resources, simplifying multi-tenant setups. Compared to Dask Gateway, it is more integrated into the Kubernetes ecosystem.
 
-These commands target a Jetstream 2 [Kubernetes deployment](https://www.zonca.dev/posts/2022-03-30-jetstream2_kubernetes_kubespray) and assume you already have a running JupyterHub installed with [the JupyterHub tutorial](https://www.zonca.dev/posts/2022-03-31-jetstream2_jupyterhub). The upstream install docs are at <https://kubernetes.dask.org/en/latest/installing.html>; this is the condensed version aligned with the JupyterHub setup on Jetstream2.
+These commands target a Jetstream2 Magnum Kubernetes cluster with JupyterHub deployed with HTTPS following the JupyterHub on Jetstream2 series: [Deploy Kubernetes on Jetstream2 with Magnum and Cluster API](https://www.zonca.dev/posts/2026-08-20-kubernetes-jetstream2-magnum), [Install Traefik Ingress Controller](https://www.zonca.dev/posts/2026-08-20-kubernetes-jetstream2-traefik), [Deploy JupyterHub](https://www.zonca.dev/posts/2026-08-20-kubernetes-jetstream2-jupyterhub), and [Setup HTTPS with cert-manager](https://www.zonca.dev/posts/2026-08-20-kubernetes-jetstream2-certmanager). The upstream install docs are at <https://kubernetes.dask.org/en/latest/installing.html>; this is the condensed version aligned with the JupyterHub setup on Jetstream2.
 
 ## Versions tested
 
-This tutorial was tested (2026-08-19) against:
+This tutorial was tested (2026-12-27) against:
 
 - Kubernetes **1.33.2** (Magnum template `kubernetes-1-33-jammy-fixed-labels`)
-- JupyterHub Helm chart **4.3.3**
+- JupyterHub Helm chart **4.5.0** (JupyterHub 5.5.5)
 - dask-kubernetes Operator & Python client **2026.3.0**
-- dask / distributed **2026.7.1**
-- jupyter-server-proxy **4.5.0**
+- dask / distributed **2026.11.0**
+- jupyter-server-proxy **4.6.1**
 
 ## 1. Install the Dask Operator
 
@@ -103,14 +103,14 @@ from dask_kubernetes.operator import KubeCluster
 cluster = KubeCluster(
   name="my-dask-cluster",
   namespace="jhub",                 # important: JupyterHub namespace
-  image="ghcr.io/dask/dask:2026.7.1",  # pin a version matching your client
+  image="ghcr.io/dask/dask:2026.11.0",  # pin a version matching your client
 )
 cluster.scale(10)
 ```
 
 The scheduler/worker image should be the official Dask image `ghcr.io/dask/dask` and its version should be close to the `distributed` version in your user environment to avoid a `VersionMismatchWarning`. Mixing very different versions leads to client/scheduler/worker incompatibilities that are hard to debug.
 
-> **Tip**: If your user image is built on a different Python minor version than the Dask image (e.g., the scipy-notebook image uses Python 3.13 while `ghcr.io/dask/dask` ships Python 3.10), you may see a benign `VersionMismatchWarning` listing only the `python` and `tornado` rows. As long as `dask` and `distributed` match, this is harmless and does not affect correctness.
+> **Tip**: If your user image is built on a different Python minor version than the Dask image (e.g., the scipy-notebook image uses Python 3.14 while `ghcr.io/dask/dask` ships Python 3.10), you may see a benign `VersionMismatchWarning` listing the `python` row plus helper libraries such as `cloudpickle`, `msgpack`, `toolz`, and `tornado`. As long as `dask` and `distributed` match, this is harmless and does not affect correctness.
 
 Finally, display the cluster object to get a realtime view on the number of workers:
 
@@ -134,17 +134,20 @@ from dask_kubernetes.operator import KubeCluster
 cluster = KubeCluster(
   name="my-dask-cluster-resources",
   namespace="jhub",
+  image="ghcr.io/dask/dask:2026.11.0",
   resources={
-    "requests": {"cpu": "2", "memory": "2Gi"},
-    "limits": {"cpu": "2", "memory": "2Gi"},
+    "requests": {"cpu": "500m", "memory": "2Gi"},
+    "limits": {"cpu": "500m", "memory": "2Gi"},
   },
   n_workers=0,  # start with zero, then scale explicitly
 )
-cluster.scale(5)  # create 5 workers with 2 CPU / 2Gi each
+cluster.scale(5)  # create 5 workers with 500m CPU / 2Gi each
 cluster
 ```
 
-> **Hint:** If `cluster` shows the scheduler as `Pending`, the worker pods are waiting for nodes. On a fresh cluster the autoscaler needs a few minutes to add them. Check with `kubectl -n jhub get pods -l dask.org/cluster-name=<CLUSTER_NAME>` — once the scheduler is `Running`, continue.
+> **Choose requests that fit the node flavor.** The default `m3.small` Jetstream2 nodes have 2 vCPU and 6 GiB allocatable memory, and the system daemonsets already request a few millicores (5m CPU on a fresh node) while the single-user notebook pod itself reserves 1 CPU / 1 GiB with the default JupyterHub configuration. A pod requesting the full `cpu: "2"` can never be scheduled, not even on a brand-new node, and the autoscaler will not add a node for it: the scheduler stays `Pending`. Keep the requests below the free capacity of a fresh node (as in the example above) and check `kubectl describe node` under "Allocated resources" if unsure. With the values above the scheduler runs on the existing worker node and the autoscaler adds 3 extra nodes for the 5 workers (about 4 minutes until they are `Ready`).
+
+> **Hint:** If `cluster` shows the scheduler as `Pending`, check the reason with `kubectl -n jhub describe pod -l dask.org/component=scheduler`. If the event says `Insufficient cpu` or `Insufficient memory`, the requested resources cannot fit any node and the autoscaler will not add one; lower the requests. If nodes are being added, on a fresh cluster the autoscaler needs a few minutes. Check with `kubectl -n jhub get pods -l dask.org/cluster-name=<CLUSTER_NAME>` — once the scheduler is `Running`, continue.
 
 Different sizes? Add another worker group with its own resources:
 
@@ -152,14 +155,16 @@ Different sizes? Add another worker group with its own resources:
 cluster.add_worker_group(
   name="highmem",
   n_workers=2,
-  resources={"requests": {"memory": "8Gi"}, "limits": {"memory": "8Gi"}},
+  resources={"requests": {"memory": "4Gi"}, "limits": {"memory": "4Gi"}},
 )
-cluster.scale(4, worker_group="highmem")  # scale that group
+cluster.scale(2, worker_group="highmem")  # scale that group
 ```
+
+On `m3.small` nodes (about 6 GiB allocatable memory) a worker requesting `8Gi` could never be scheduled, so the example requests `4Gi`; adjust the value to your node flavor.
 
 Use `cluster.scale(N, worker_group="groupname")` to change replicas for a specific group later.
 
-Notice that if you have the Kubernetes Autoscaler enabled in your cluster (as in [the Kubespray tutorial](https://www.zonca.dev/posts/2022-03-30-jetstream2_kubernetes_kubespray)), it will automatically scale the number of nodes to accommodate the requested resources.
+Notice that if you have the Kubernetes Autoscaler enabled in your cluster (as in [the Magnum tutorial](https://www.zonca.dev/posts/2026-08-20-kubernetes-jetstream2-magnum)), it will automatically scale the number of nodes to accommodate the requested resources.
 
 When you are done with the cluster, shut it down cleanly:
 
@@ -209,7 +214,7 @@ singleuser:
     tag: "latest"
 ```
 
-> **Pin the tag for reproducibility** — replace `latest` with the dated tag (e.g. `2026-08-19-<sha>`) listed in the registry after you verify it works on your deployment.
+> **Pin the tag for reproducibility** — replace `latest` with the dated tag (e.g. `2026-12-28-3be1bf0`) listed in the registry after you verify it works on your deployment.
 
 After updating your JupyterHub configuration to use a compatible image, when you create a `KubeCluster` and print the `cluster` object in your notebook, it will include a clickable link to the Dask dashboard. The link has this format:
 
