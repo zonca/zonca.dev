@@ -1,6 +1,6 @@
 {
   "_comment": "Known-broken external links, checked by scripts/check_links.py. CI fails on any broken link that is not listed here. Regenerate with `python3 scripts/check_links.py --update`; this file should shrink as old posts are fixed.",
-  "updated": "2026-12-23",
+  "updated": "2026-12-28",
   "known_broken": [
     {
       "url": "http://bit.ly/ml-ec2-ipynb",
@@ -99,6 +99,21 @@
     {
       "url": "https://docs.seqera.io/platform/getting-started/install-cli/",
       "status": 404
+    },
+    {
+      "url": "https://doi.org/10.1007/978-3-030-20876-9_44",
+      "status": 503,
+      "note": "Springer/Nature answer 503 to automated clients (bot wall); resolves in a browser"
+    },
+    {
+      "url": "https://doi.org/10.1038/s41586-024-07487-w",
+      "status": 503,
+      "note": "Springer/Nature answer 503 to automated clients (bot wall); resolves in a browser"
+    },
+    {
+      "url": "https://doi.org/10.1038/s41592-024-02272-z",
+      "status": 503,
+      "note": "Springer/Nature answer 503 to automated clients (bot wall); resolves in a browser"
     },
     {
       "url": "https://github.com/kaltura/nginx-vod-module#debianubuntu-deb-package",
