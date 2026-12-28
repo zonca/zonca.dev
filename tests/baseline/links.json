@@ -75,6 +75,10 @@
       "status": 404
     },
     {
+      "url": "https://access-ci.org/allocations/",
+      "status": 404
+    },
+    {
       "url": "https://blink.ucsd.edu/technology/security/services/two-step-login/guide.html#token",
       "status": 404
     },
@@ -218,6 +222,10 @@
     },
     {
       "url": "https://www.unidata.ucar.edu/community/desouza/#2023",
+      "status": 404
+    },
+    {
+      "url": "https://www.xsede.org/web/xup/allocations-overview#types-trial",
       "status": 404
     },
     {
